@@ -3,6 +3,15 @@ Situs personal yang dibuat menggunakan hugo
 
 ![preview](irfanywz.web.id.avif)
 
+## Todo
+
+november 
+18 - refactory tampilan toko
+18 - membuat layout landing page untuk content post
+18 - halaman membership, memberikan penjelasan keuntung jadi membership, tampilan data post yang butuh membership, tombol cta untuk jadi member, 
+18 - shortcode tombol cta kehalaman service atau produk
+18 - fix halaman jurnal list, kategori filter duplikat key
+
 ## Mulai cepat
 
 | Mau apa | Cara (ketik di terminal, atau klik dua kali file `.bat`) |
@@ -72,7 +81,7 @@ masih bekerja seperti seharusnya. Kamu tidak perlu paham isinya.
 - `npm test` menjalankan tes saja (cuma butuh Node). `npm run check` menjalankan tes **dan** build Hugo percobaan (tidak menulis file) dengan flag yang sama seperti GitHub Actions.
 - GitHub menjalankan tes sendiri setiap push (tab **Actions**, workflow **Test JS**). Kalau merah, situs tetap ter-deploy; itu hanya tanda ada yang perlu dilihat.
 - Gunakan `npm test`, jangan `node --test` langsung: repo ini perlu loader khusus (ada di `tests/_setup`), kalau tidak akan muncul error `Cannot use import statement`.
-- Tes **tidak** mengecek tampilan di browser, Tailwind, atau iklan sungguhan. Itu dicek manual (daftarnya di `ARCHITECTURE.md`, bagian "Cek manual di browser").
+- Tes **tidak** mengecek tampilan di browser, Tailwind, atau iklan sungguhan. Itu dicek manual (daftarnya di `.claude/memory/ARCHITECTURE.md`, bagian "Cek manual di browser").
 
 ## Kalau ada masalah
 
@@ -85,16 +94,8 @@ masih bekerja seperti seharusnya. Kamu tidak perlu paham isinya.
 | `npm start` gagal karena port 1313 terpakai | Tutup `hugo server` lain yang masih jalan |
 | `npm run check` bilang Hugo tidak ditemukan | Pasang Hugo extended dan pastikan `hugo version` jalan di terminal |
 
-## Todo
-
-november 
-18 - refactory tampilan toko
-18 - membuat layout landing page untuk content post
-18 - halaman membership, memberikan penjelasan keuntung jadi membership, tampilan data post yang butuh membership, tombol cta untuk jadi member, 
-18 - shortcode tombol cta kehalaman service atau produk
-18 - fix halaman jurnal list, kategori filter duplikat key
 
 ## Dokumen lain
 
-- [`ARCHITECTURE.md`](ARCHITECTURE.md): cara situs ini disusun (folder, layout, JavaScript, Tailwind, tes).
-- [`CHANGELOG.md`](CHANGELOG.md): daftar perubahan.
+- [`.claude/memory/ARCHITECTURE.md`](.claude/memory/ARCHITECTURE.md): cara situs ini disusun (folder, layout, JavaScript, Tailwind, tes).
+- [`.claude/memory/CHANGELOG.md`](.claude/memory/CHANGELOG.md): daftar perubahan.
