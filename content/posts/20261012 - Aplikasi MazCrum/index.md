@@ -2,7 +2,7 @@
 title: Aplikasi MazCrum, Manajemen Profil Chrome dengan Mudah
 slug: Aplikasi MazCrum
 description: "manajemen profil chrome dengan mudah, terdapat fitur tracking link dengan status tertentu"
-date: 2026-10-12T16:00:00+07:00
+date: 2025-10-12T16:00:00+07:00
 image: mazcrum.avif
 topics: ["Teknologi"]
 keywords: ["Aplikasi"]

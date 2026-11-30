@@ -2,7 +2,7 @@
 title: Aplikasi Dondoen, Mempermudah pengunduhan media dari berbagai platform
 slug: Aplikasi Dondoen
 description: "melakukan pengunduhan dengan mudah dengan extension dondoen, berjalan dilocal server"
-date: 2026-10-10T16:00:00+07:00
+date: 2025-10-10T16:00:00+07:00
 image: dondoen.avif
 topics: ["Teknologi"]
 keywords: ["Aplikasi", "Premium"]

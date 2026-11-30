@@ -36,7 +36,7 @@
     {{ $page_split := index (split $page_url "/") 1 }}
     
     {{/* 1. Kumpulkan semua item menu yang sudah diurutkan berdasarkan Weight */}}
-    {{ $sortedMenu := sort site.Menus.footer "Weight" }}
+    {{ $sortedMenu := sort site.Menus.offcanvas "Weight" }}
 
     {{/* 2. Buat list grup unik dengan mendeteksi kemunculan pertama, agar urutan grupnya ngikutin weight item di dalamnya */}}
     {{ $groups := slice }}
@@ -50,7 +50,7 @@
     openDropdowns: {
         {{ range $index, $groupName := $groups }}
             {{ $isThisGroupActive := false }}
-            {{ range site.Menus.footer }}
+            {{ range site.Menus.offcanvas }}
                 {{ if eq .Params.group $groupName }}
                     {{ $menu_item_url := .URL | relLangURL }}
                     {{ $page_url := $.Page.RelPermalink | relLangURL }}
@@ -65,7 +65,7 @@
 }">
     
     {{ $page_url := $.Page.RelPermalink | relLangURL }}
-    {{ $sortedMenu := sort site.Menus.footer "Weight" }}
+    {{ $sortedMenu := sort site.Menus.offcanvas "Weight" }}
     {{ $renderedGroups := slice }}
 
     {{ range $sortedMenu.ByWeight }}
@@ -90,7 +90,7 @@
             {{ $isThisGroupActive := false }}
 
             {{/* Ambil konfigurasi dropdown dan group_url dari item-item di dalam grup ini */}}
-            {{ range site.Menus.footer }}
+            {{ range site.Menus.offcanvas }}
                 {{ if eq .Params.group $groupKey }}
                     {{ if .Params.dropdown_title }}{{ $groupTitle = .Params.dropdown_title }}{{ end }}
                     {{ if .Params.dropdown_icon }}{{ $groupIcon = .Params.dropdown_icon }}{{ end }}
@@ -130,7 +130,7 @@
 
             {{/* Daftar Item di dalam Dropdown */}}
             <div x-show="openDropdowns['{{ $groupKey }}']" x-transition.origin.top.duration.200ms class="space-y-1 pt-1 pl-2" style="display: none;">
-                {{ range site.Menus.footer.ByWeight }}
+                {{ range site.Menus.offcanvas.ByWeight }}
                     {{ if eq .Params.group $groupKey }}
                         {{ $menu_item_url := .URL | relLangURL }}
                         {{ $active := and (eq $menu_item_url $page_url) (not $.IsHome) }}

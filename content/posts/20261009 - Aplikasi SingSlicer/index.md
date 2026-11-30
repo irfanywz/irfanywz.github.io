@@ -2,7 +2,7 @@
 title: Aplikasi SingSlicer, Memotong Audio durasi panjang menjadi beberapa bagian
 slug: Aplikasi SingSlicer
 description: "memecah audio durasi panjang menjadi perbagian dengan mudah menggunakan singslicer"
-date: 2026-10-09T16:00:00+07:00
+date: 2025-10-09T16:00:00+07:00
 image: singslicer.avif
 topics: ["Teknologi"]
 keywords: ["Aplikasi", "Premium"]

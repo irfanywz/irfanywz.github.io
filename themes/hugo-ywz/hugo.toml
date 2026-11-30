@@ -64,92 +64,92 @@ weight = 40
 # menu offcanvas
 # ======================
 
-[[menu.footer]]
+[[menu.offcanvas]]
 name = "Jurnal"
 url = "/journal/"
 pre = "icon-[ri--newspaper-line]"
 weight = 20
-[menu.footer.params]
+[menu.offcanvas.params]
   color = "text-amber-500"
 
-[[menu.footer]]
+[[menu.offcanvas]]
 name = "Proyek"
 url = "/projects/"
 pre = "icon-[ri--briefcase-2-line]"
 weight = 30
-[menu.footer.params]
+[menu.offcanvas.params]
   color = "text-indigo-500"
 
-# [[menu.footer]]
+# [[menu.offcanvas]]
 # name = "Belajar"
 # url = "/learn/"
 # pre = "icon-[ri--lightbulb-line]"
 # weight = 30
-# [menu.footer.params]
+# [menu.offcanvas.params]
 #   color = "text-sky-500"
 
-[[menu.footer]]
+[[menu.offcanvas]]
 name = "Buku"
 url = "/book-lesson/"
 pre = "icon-[ri--book-open-line]"
 weight = 40
-[menu.footer.params]
+[menu.offcanvas.params]
   color = "text-emerald-500"
 
-[[menu.footer]]
+[[menu.offcanvas]]
 name = "Film"
 url = "/movie-watches/"
 pre = "icon-[ri--movie-2-line]"
 weight = 41
-[menu.footer.params]
+[menu.offcanvas.params]
   color = "text-rose-500"
 
-[[menu.footer]]
+[[menu.offcanvas]]
 name = "Musik"
 url = "/music-playlist/"
 pre = "icon-[ri--music-2-line]"
 weight = 42
-[menu.footer.params]
+[menu.offcanvas.params]
   color = "text-violet-500"
 
-[[menu.footer]]
+[[menu.offcanvas]]
 name = "Game"
 url = "/game-played/"
 pre = "icon-[ri--gamepad-line]"
 weight = 50
-[menu.footer.params]
+[menu.offcanvas.params]
   color = "text-fuchsia-500"
 
-[[menu.footer]]
+[[menu.offcanvas]]
 name = "Alat"
 url = "/tools/"
 pre = "icon-[ri--tools-line]"
 weight = 60
-[menu.footer.params]
+[menu.offcanvas.params]
   color = "text-orange-500"
 
-[[menu.footer]]
+[[menu.offcanvas]]
 name = "Kutipan"
 url = "/quote/"
 pre = "icon-[ri--double-quotes-l]"
 weight = 70
-[menu.footer.params]
+[menu.offcanvas.params]
   color = "text-yellow-500"
 
-[[menu.footer]]
+[[menu.offcanvas]]
 name = "Koleksi"
 url = "/collection/"
 pre = "icon-[ri--stack-line]"
 weight = 80
-[menu.footer.params]
+[menu.offcanvas.params]
   color = "text-blue-500"
 
-[[menu.footer]]
+[[menu.offcanvas]]
 name = "Dokumentasi"
 url = "/docs/"
 pre = "icon-[ri--file-text-line]"
 weight = 91
-[menu.footer.params]
+[menu.offcanvas.params]
   color = "text-indigo-500"
 
 # menu bottom mobile

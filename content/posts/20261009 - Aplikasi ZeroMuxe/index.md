@@ -2,7 +2,7 @@
 title: Aplikasi ZeroMuxe, Menggabungkan Visual dan Audio tanpa melakukan encoding ulang
 slug: Aplikasi ZeroMuxe
 description: "Gabungkan Visual dan Audio dengan cepat (no encoding), dengan aplikasi zeromuxe"
-date: 2026-10-09T16:00:00+07:00
+date: 2025-10-09T16:00:00+07:00
 image: zeromuxe.avif
 topics: ["Teknologi"]
 keywords: ["Aplikasi", "Premium"]

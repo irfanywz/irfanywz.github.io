@@ -2,7 +2,7 @@
 title: Aplikasi Photoshop Extract All
 slug: aplikasi-photoshop-export-all
 description: "aplikasi untuk mengekstar layer pada file psd menjadi gambar dengan mudah"
-date: 2026-09-22T16:00:00+07:00
+date: 2025-09-22T16:00:00+07:00
 image: cover-photoshop-extract-all.avif
 topics: ["Teknologi"]
 keywords: ["Aplikasi"]

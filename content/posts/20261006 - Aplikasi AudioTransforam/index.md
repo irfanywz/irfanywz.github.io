@@ -2,7 +2,7 @@
 title: Aplikasi AudioTransforam, Mastering Lagu dengan mudah
 slug: Aplikasi AudioTransforam
 description: "Melakukan mastering musik hasil generate AI agar hasilnya bisa lebih jernih dengan menggunakan AudioTransforam"
-date: 2026-10-06T16:00:00+07:00
+date: 2025-10-06T16:00:00+07:00
 image: audiotransforam.avif
 topics: ["Teknologi"]
 keywords: ["Aplikasi", "Premium"]

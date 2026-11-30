@@ -5,6 +5,22 @@ date: 2025-10-09T00:00:00+08:00
 
 changelog:
   
+  - version: "3.0.0"
+    date: "November 2026"
+    changes:
+      - tag: "Perbaikan"
+        description: "Pencarian kini meng-escape HTML sehingga judul yang mengandung karakter khusus seperti < atau tanda kutip tampil dengan benar"
+      - tag: "Perbaikan"
+        description: "Form kontak dan support memakai textContent sehingga pesan galat dari API tidak lagi dirender sebagai HTML"
+      - tag: "Perbaikan"
+        description: "Widget jam/cuaca di menu: jam disegarkan tiap menu dibuka, interval tidak ganda, cache cuaca rusak tidak lagi mematikan widget, dan tab tersembunyi tidak memperbarui status"
+      - tag: "Perbaikan"
+        description: "Aplikasi prompt musik salah membaca ai_temperature; kini membaca ai_system sebagai system prompt untuk Gemini/OpenAI"
+      - tag: "Pembaruan"
+        description: "Popup exit-intent menjadi opt-in lewat pengaturan (enableExitIntent), default nonaktif"
+      - tag: "Pembaruan"
+        description: "Opsi pemuatan otomatis GA/AdSense (thirdPartyFallbackMs) bila pengunjung tidak berinteraksi"
+
   - version: "2.9.2"
     date: "17 November 2026"
     changes:

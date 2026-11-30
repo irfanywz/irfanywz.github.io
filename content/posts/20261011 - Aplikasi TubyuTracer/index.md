@@ -2,7 +2,7 @@
 title: Aplikasi TubyuTracer, Mencari Konten yang berpotensial diyoutube
 slug: Aplikasi TubyuTracer
 description: "membaca pasar youtube, menemukan ide konten, memantau channel, menggunakan aplikasi tubyutracer"
-date: 2026-10-11T16:00:00+07:00
+date: 2025-10-11T16:00:00+07:00
 image: tubyutracer.avif
 topics: ["Teknologi"]
 keywords: ["Aplikasi", "Premium"]

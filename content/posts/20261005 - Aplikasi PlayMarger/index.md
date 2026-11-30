@@ -2,7 +2,7 @@
 title: Aplikasi PlayMarger, Menggabungkan beberapa musik menjadi 1 playlist
 slug: Aplikasi PlayMarger
 description: "Menggabungkan banyak musik menjadi 1 playlist serta menghasilkan timestamp musik secara lengkap"
-date: 2026-10-06T16:00:00+07:00
+date: 2025-10-06T16:00:00+07:00
 image: playmarger.avif
 topics: ["Teknologi"]
 keywords: ["Aplikasi", "Premium"]

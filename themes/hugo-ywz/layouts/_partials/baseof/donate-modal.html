@@ -33,14 +33,14 @@
                     }, 1500);
                 }
             },
-            dismissForOneDay() {
+            dismiss() {
                 const oneDay = 24 * 60 * 60 * 1000;
                 localStorage.setItem('donation_modal_hide_until', new Date().getTime() + oneDay);
                 this.isOpen = false;
             }
         }"
         @open-donation.window="isOpen = true"
-        @keydown.escape.window="isOpen = false"
+        @keydown.escape.window="dismiss()"
         x-show="isOpen"
         x-transition:enter="transition ease-out duration-300"
         x-transition:enter-start="opacity-0"
@@ -53,7 +53,7 @@
 
         <!-- Modal Box -->
         <div 
-            @click.outside="isOpen = false"
+            @click.outside="dismiss()"
             x-show="isOpen"
             x-transition:enter="transition ease-out duration-300"
             x-transition:enter-start="opacity-0 scale-95"
@@ -113,12 +113,8 @@
 
             <!-- Tombol Aksi Bawah -->
             <div class="flex flex-col gap-2">
-                <button @click="isOpen = false" class="w-full py-2.5 px-4 text-xs font-semibold text-gray-700 dark:text-gray-300 bg-gray-100 hover:bg-gray-200 dark:bg-gray-700/50 dark:hover:bg-gray-700 rounded-xl transition-colors cursor-pointer">
+                <button @click="dismiss()" class="w-full py-2.5 px-4 text-xs font-semibold text-gray-700 dark:text-gray-300 bg-gray-100 hover:bg-gray-200 dark:bg-gray-700/50 dark:hover:bg-gray-700 rounded-xl transition-colors cursor-pointer">
                     Tutup
-                </button>
-
-                <button @click="dismissForOneDay()" class="text-[11px] text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 transition-colors mt-0.5 cursor-pointer">
-                    Jangan tampilkan lagi untuk 1 hari
                 </button>
             </div>
         </div>

@@ -2,7 +2,7 @@
 title: Aplikasi AudioFiseh, Memisah Vokal dan Instrumental dengan mudah
 slug: Aplikasi AudioFiseh
 description: "memisah vokal dan instrumental dengan mudah menggunakan aplikasi audiofiseh"
-date: 2026-10-19T03:00:00+07:00
+date: 2025-10-19T03:00:00+07:00
 image: audiofiseh.avif
 topics: ["Teknologi"]
 keywords: ["Aplikasi", "Premium"]

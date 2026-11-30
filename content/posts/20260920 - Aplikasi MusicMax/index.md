@@ -2,7 +2,7 @@
 title: Aplikasi MusicMax, Alat Membuat Music Playlist
 slug: music-max
 description: "alat untuk membuat konten musik playlist, buat musik mudah sekali boskuh!"
-date: 2026-09-20T16:00:00+07:00
+date: 2025-09-20T16:00:00+07:00
 image: music-max.avif
 topics: ["Teknologi"]
 keywords: ["Aplikasi"]

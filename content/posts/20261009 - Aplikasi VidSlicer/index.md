@@ -2,7 +2,7 @@
 title: Aplikasi VidSlicer, Memotong bagian tertentu pada video untuk mendapatkan hasil seamless
 slug: Aplikasi VidSlicer
 description: "memudahkan memotong video secara presisi untuk menemukan titik seamless dengan menggunakan vidslicer"
-date: 2026-10-09T16:00:00+07:00
+date: 2025-10-09T16:00:00+07:00
 image: vidslicer.avif
 topics: ["Teknologi"]
 keywords: ["Aplikasi", "Premium"]

@@ -2,7 +2,7 @@
 title: Aplikasi Promise ETY Gratis, Alat Riset Konten Youtube
 slug: promise-ety
 description: "kumpulan alat untuk ngeyoutube mulai dari research konten, mencari konten trending, dan analisa channel"
-date: 2026-08-24T16:00:00+07:00
+date: 2025-08-24T16:00:00+07:00
 image: promise-ety.avif
 topics: ["Teknologi"]
 keywords: ["Aplikasi"]
