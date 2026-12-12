@@ -130,5 +130,13 @@ export function productPurchase(config) {
             });
             window.open(contactUrl(platform, this.contact, message), '_blank');
         },
+
+        /** Menanyakan ketersediaan (dipakai saat item tidak tersedia). */
+        askAvailability(platform) {
+            const isTelegram = platform === 'telegram';
+            const bold = (text) => isTelegram ? `**${text}**` : `*${text}*`;
+            const message = `Halo, apakah ${bold(this.product.name)} masih tersedia?\n\nLink: ${window.location.href}`;
+            window.open(contactUrl(platform, this.contact, message), '_blank');
+        },
     };
 }

@@ -4,7 +4,7 @@ slug: jasa-penulisan-artikel
 description: "Layanan penulisan artikel SEO, blog post, dan copywriting profesional untuk meningkatkan visibilitas dan trafik website Anda."
 shop_type: "jasa"
 category: "Jasa Konten"
-available: true
+available: false
 
 variants:
   - name: "Paket Artikel Singkat (500 Kata)"
@@ -18,8 +18,6 @@ variants:
     display_price: "Rp 100.000"
 
 image: "/services/jasa-penulisan-artikel.avif"
-
-support_info: "https://t.me/irfanywz"
 
 benefits:
   - icon: "icon-[ri--shield-check-line]"

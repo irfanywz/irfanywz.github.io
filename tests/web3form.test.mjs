@@ -55,7 +55,7 @@ test('jaringan putus atau respons bukan JSON: pesan jaringan', async (t) => {
     let s = setup(async () => { throw new Error('net'); }); t.after(s.restore);
     s.send(); await tick(); await tick();
     assert.equal(s.result.textContent, 'Terjadi kesalahan jaringan! Coba lagi.');
-    assert.equal(s.calls.reset, 1);
+    assert.equal(s.calls.reset, 0); // isian form tidak dihapus saat galat
     s.restore();
     s = setup(async () => ({ status: 200, json: async () => { throw new SyntaxError('x'); } }));
     s.send(); await tick(); await tick();

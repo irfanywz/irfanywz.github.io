@@ -26,7 +26,6 @@ variants:
 # landing_label: "Kunjungi Website"
 # guide_url: ""
 # guide_label: "Baca Panduan"
-# support_info: ""     # link support, mis. https://t.me/username
 
 # --- Media (opsional) ---
 # image: ""

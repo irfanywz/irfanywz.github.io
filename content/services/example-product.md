@@ -36,9 +36,6 @@ guide_label: "Baca Panduan"
 # --- Video demo YouTube (opsional) ---
 demo_video_id: "JswNPMTCzRE"   # bagian setelah ?v= di URL YouTube
 
-# --- Link support (opsional) ---
-support_info: "https://t.me/username_telegram"
-
 # --- Keunggulan (icon opsional) ---
 benefits:
   - icon: "icon-[ri--shield-check-line]"

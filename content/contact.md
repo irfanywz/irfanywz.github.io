@@ -11,6 +11,7 @@ discordusername: "@irfanywz"
 facebook: https://fb.com/irfanywz.web.id
 threads: https://threads.com/@irfanywz
 youtube: https://youtube.com/@irfanywz
+
 # linkedin: https://linkedin.com/in/irfanywz
 # github: https://github.com/irfanywz
 # status: pesan dibalas rata-rata kurang dari 24 jam.

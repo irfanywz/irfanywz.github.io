@@ -10,3 +10,7 @@
 8. **Hitungan view/reaksi Firebase tidak atomik** (get lalu update). Risiko undercount; `increment()` menyentuh aturan DB. Periksa Realtime Database rules agar klien tidak bisa menulis bebas.
 9. **`z_publish.bat` memakai `--force`** → menimpa riwayat GitHub. Gunakan `github.bat [1]` (push biasa) kecuali memang perlu.
 10. **Dokumentasi arsitektur & changelog disimpan di `.claude/memory/`** (bukan root), mengikuti pola memori proyek. `ARCHITECTURE.md` dan `CHANGELOG.md` dipindah dari root ke `.claude/memory/` (2026-12-01). Referensi path di dokumen memakai `.claude/memory/...`. Folder contoh `.claude-reff` dihapus karena sudah tidak dipakai.
+11. **Modal donasi diekstrak ke partial bersama `_partials/services/donate-widget.html`** — dipakai oleh shortcode `donate-download` dan tombol unduh produk gratis di `purchase-card.html`. Satu sumber sehingga perubahan tampilan otomatis berlaku di keduanya.
+12. **Modal fixed di-`x-teleport` ke `<body>` + `z-[200]`** — karena dirender di dalam `aside` yang `sticky` (menciptakan stacking context), z-index saja tidak cukup untuk mengatasi elemen lain menembus (mis. header). Teleport melepaskan modal dari stacking context.
+13. **Support layanan dibuat global dari `content/services/_index.md`** (`support.*`, termasuk `telegram_group`), dibaca via `CurrentSection.Params.support`. Param per-item `support_info` dihapus dari konten & archetype.
+14. **Form Web3Forms hanya di-reset saat sukses** (bukan `form.reset()` unconditional di `finally`) supaya isian pengguna tidak hilang saat terjadi galat.

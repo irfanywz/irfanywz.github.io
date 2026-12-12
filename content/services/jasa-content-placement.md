@@ -4,14 +4,12 @@ slug: jasa-content-placement
 description: "Titip artikel, review, atau backlink di irfanywz.web.id. Cocok untuk backlink awal, portofolio, atau nambah portofolio link website baru."
 shop_type: "jasa"
 category: "Jasa Konten"
-available: true
+available: false
 
 price: 50000
 display_price: "Mulai Rp 50.000"
 
 image: "/services/jasa-content-placement.avif"
-
-support_info: "https://t.me/irfanywz"
 
 benefits:
   - icon: "icon-[ri--links-line]"

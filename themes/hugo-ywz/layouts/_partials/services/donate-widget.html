@@ -1,0 +1,113 @@
+{{- /*
+  services/donate-widget.html — tombol unduh + modal donasi (QRIS + countdown).
+  Dipakai bersama oleh shortcode donate-download & panel beli produk gratis.
+  Params: "url", "label", "buttonClass", "iconClass".
+*/ -}}
+{{- $url := .url -}}
+{{- $label := .label | default "Download" -}}
+{{- $buttonClass := .buttonClass | default "inline-flex items-center gap-1.5 text-indigo-600 dark:text-indigo-400 hover:underline font-medium cursor-pointer" -}}
+{{- $iconClass := .iconClass | default "w-4 h-4" -}}
+
+{{- /* Ambil data QRIS dukungan dari halaman about */ -}}
+{{- $aboutPage := site.GetPage "/about/index.md" -}}
+{{- $qrImage := "" -}}
+{{- $qrDesc := "" -}}
+{{- if and $aboutPage $aboutPage.Params.support -}}
+    {{- $qrImage = $aboutPage.Params.support.qr_image -}}
+    {{- $qrDesc = $aboutPage.Params.support.description -}}
+{{- end -}}
+
+<div x-data="{
+    donateModalOpen: false,
+    downloadLink: '',
+    timeLeft: 3,
+    timer: null,
+    initDownload(url) {
+        this.downloadLink = url;
+        this.donateModalOpen = true;
+        this.timeLeft = 3;
+        if (this.timer) clearInterval(this.timer);
+        this.timer = setInterval(() => {
+            this.timeLeft--;
+            if (this.timeLeft <= 0) clearInterval(this.timer);
+        }, 1000);
+    },
+    closeModal() {
+        this.donateModalOpen = false;
+        if (this.timer) clearInterval(this.timer);
+    }
+}">
+
+    <!-- Tombol Utama yang memicu modal -->
+    <button @click="initDownload('{{ $url }}')" type="button" class="{{ $buttonClass }}">
+        <span class="icon-[heroicons--arrow-down-tray] {{ $iconClass }}"></span>
+        <span>{{ $label }}</span>
+    </button>
+
+    <!-- Modal Donasi / Dukungan (teleport ke body agar lepas dari stacking context) -->
+    <template x-teleport="body">
+    <div x-show="donateModalOpen" style="display:none;" class="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+        <div @click.outside="closeModal()" class="bg-white dark:bg-gray-800 rounded-3xl shadow-2xl max-w-xl md:max-w-3xl w-full relative border border-gray-200 dark:border-gray-700 not-prose overflow-hidden">
+
+            <button @click="closeModal()" type="button" class="absolute top-3.5 right-3.5 z-10 w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 backdrop-blur-sm text-white flex items-center justify-center cursor-pointer transition-colors">
+                <span class="icon-[ri--close-line] w-5 h-5"></span>
+            </button>
+
+            <div class="grid grid-cols-1 md:grid-cols-5 min-h-[320px]">
+
+                <!-- Kolom kiri: fokus QRIS -->
+                <div class="md:col-span-2 bg-gradient-to-br from-indigo-900 via-indigo-800 to-violet-900 p-6 flex flex-col items-center justify-center">
+                    {{ if $qrImage }}
+                    <div class="bg-white dark:bg-gray-900 p-3.5 rounded-2xl shadow-lg">
+                        <img src="{{ $qrImage | relURL }}" alt="QRIS Dukungan" class="w-56 h-56 md:w-64 md:h-64 rounded-xl object-contain">
+                    </div>
+                    {{ else }}
+                    <div class="w-40 h-40 md:w-48 md:h-48 rounded-2xl bg-white/10 border border-dashed border-white/25 flex flex-col items-center justify-center text-white/70 gap-2">
+                        <span class="icon-[ri--qr-code-line] text-5xl"></span>
+                        <span class="text-xs">QRIS belum tersedia</span>
+                    </div>
+                    {{ end }}
+                </div>
+
+                <!-- Kolom kanan: keterangan + unduh -->
+                <div class="md:col-span-3 p-6 md:p-8 flex flex-col justify-center">
+                    <div class="flex items-center gap-3 mb-3">
+                        <div class="w-11 h-11 shrink-0 rounded-xl bg-indigo-100 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+                            <span class="icon-[ri--heart-3-fill] w-5 h-5"></span>
+                        </div>
+                        <h3 class="text-lg font-bold text-gray-900 dark:text-white leading-tight">{{ with $aboutPage.Params.support.title }}{{ . }}{{ else }}Dukung Blog Ini{{ end }}</h3>
+                    </div>
+
+                    <p class="text-sm text-gray-600 dark:text-gray-300 leading-relaxed mb-5">
+                        {{ with $qrDesc }}{{ . }}{{ else }}Scan QRIS untuk memberikan dukungan.{{ end }}
+                    </p>
+
+                    <div class="relative py-1 mb-5">
+                        <div class="absolute inset-0 flex items-center" aria-hidden="true">
+                            <div class="w-full border-t border-gray-200 dark:border-gray-700"></div>
+                        </div>
+                        <div class="relative flex justify-center">
+                            <span class="bg-white dark:bg-gray-800 px-3 py-1 text-xs text-gray-500 rounded-full border border-gray-200 dark:border-gray-700">
+                                <template x-if="timeLeft > 0">
+                                    <span>Tautan siap dalam <span x-text="timeLeft" class="font-bold text-indigo-600 dark:text-indigo-400"></span>s</span>
+                                </template>
+                                <template x-if="timeLeft <= 0">
+                                    <span class="text-emerald-600 dark:text-emerald-400 font-semibold">Tautan siap digunakan!</span>
+                                </template>
+                            </span>
+                        </div>
+                    </div>
+
+                    <a :href="timeLeft <= 0 ? downloadLink : '#'"
+                       @click="if(timeLeft > 0) $event.preventDefault()"
+                       :class="timeLeft > 0 ? 'bg-gray-200 dark:bg-gray-800 text-gray-400 dark:text-gray-500 cursor-not-allowed' : 'bg-indigo-600 hover:bg-indigo-700 text-white cursor-pointer shadow-lg shadow-indigo-600/25'"
+                       class="w-full py-3 px-4 rounded-xl font-bold transition-all flex items-center justify-center gap-2 text-sm">
+                        <span class="icon-[heroicons--arrow-down-tray]"></span>
+                        Download
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    </template>
+</div>

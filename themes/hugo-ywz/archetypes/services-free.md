@@ -18,7 +18,6 @@ download_label: "Download"
 # landing_url: ""
 # guide_url: ""
 # guide_label: ""
-# support_info: ""
 
 # image: ""
 # gallery: []

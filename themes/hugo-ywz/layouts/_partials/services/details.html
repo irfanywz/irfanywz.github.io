@@ -3,6 +3,8 @@
   Context: halaman layanan (.). Dipanggil dari layouts/services/single.html.
 */ -}}
 {{- $images := (partial "services/vars.html" .).images -}}
+{{- $jenis := "Produk" -}}
+{{- if eq .Params.shop_type "jasa" }}{{ $jenis = "Jasa" }}{{ end -}}
 <section class="lg:col-span-8 space-y-8">
     <!-- Image Gallery -->
     <div class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl p-4" 
@@ -110,7 +112,7 @@
 
     <!-- Description -->
     <div class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl p-6 md:p-8">
-        <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-4 border-b border-gray-100 dark:border-gray-700 pb-3">Deskripsi Produk</h2>
+        <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-4 border-b border-gray-100 dark:border-gray-700 pb-3">Deskripsi {{ $jenis }}</h2>
         <div class="prose prose-lg dark:prose-invert max-w-none text-gray-600 dark:text-gray-300">
             {{ .Content }}
         </div>
@@ -136,7 +138,7 @@
     <!-- SECTION: Contoh Produk / Portofolio (List / Stacked Layout Fleksibel) -->
     {{ with .Params.product_examples }}
     <div class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl p-6 md:p-8">
-        <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-6 border-b border-gray-100 dark:border-gray-700 pb-3">Contoh Produk / Portofolio</h2>
+        <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-6 border-b border-gray-100 dark:border-gray-700 pb-3">Contoh {{ $jenis }} / Portofolio</h2>
         <div class="space-y-4">
             {{ range . }}
             <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-4 md:p-5 bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700 rounded-xl transition-all duration-200 hover:border-indigo-300 dark:hover:border-indigo-700">
@@ -194,7 +196,7 @@
     <!-- Demo Video -->
     {{ with .Params.demo_video_id }}
     <div class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl p-6 md:p-8">
-        <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-4 border-b border-gray-100 dark:border-gray-700 pb-3">Demo Produk</h2>
+        <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-4 border-b border-gray-100 dark:border-gray-700 pb-3">Demo {{ $jenis }}</h2>
         <div class="relative w-full aspect-video overflow-hidden rounded-lg">
             <iframe class="absolute inset-0 w-full h-full" src="https://www.youtube.com/embed/{{ . }}" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
         </div>

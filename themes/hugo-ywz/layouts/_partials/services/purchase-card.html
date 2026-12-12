@@ -10,14 +10,6 @@
             <div class="p-6 border-b border-gray-100 dark:border-gray-700">
                 <h1 class="text-xl font-bold text-gray-900 dark:text-white leading-tight">{{ .Title }}</h1>
                 <div class="flex flex-wrap items-center gap-2 mt-3">
-                    <span class="px-2.5 py-0.5 text-xs font-medium rounded-full capitalize
-                        {{ if eq .Params.shop_type "produk" }} bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300
-                        {{ else }} bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300 {{ end }}">
-                        {{ .Params.shop_type }}
-                    </span>
-                    {{ with .Params.category }}
-                    <span class="px-2.5 py-0.5 text-xs font-medium rounded-full capitalize bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-300">{{ . }}</span>
-                    {{ end }}
                     {{ if .Params.free }}
                     <span class="px-2.5 py-0.5 text-xs font-bold rounded-full bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300">Gratis</span>
                     {{ end }}
@@ -34,6 +26,7 @@
             </div>
 
             <div class="p-6 space-y-6">
+                {{ if .Params.available }}
                 {{ $step := 0 }}
 
                 <!-- Langkah 1: Pilih Varian -->
@@ -64,29 +57,32 @@
                 </div>
                 {{ end }}
 
-                <!-- Total -->
+                <!-- Total (hanya untuk item berbayar) -->
+                {{ if not .Params.free }}
                 <div class="flex justify-between items-center">
                     <span class="text-base font-semibold text-gray-900 dark:text-white">Total</span>
                     <span class="text-2xl font-bold text-indigo-600 dark:text-indigo-400" x-text="priceLabel"></span>
                 </div>
+                {{ end }}
 
                 <!-- Tombol Aksi: Download / Landing Page / Panduan -->
                 {{ if or .Params.download_url .Params.landing_url .Params.guide_url }}
                 <div class="grid gap-3">
                     {{ with .Params.download_url }}
-                        {{ if $.Params.available }}
-                        <a href="{{ . | relURL }}" download rel="noopener noreferrer"
-                           class="py-3 px-4 rounded-xl font-bold text-white flex items-center justify-center gap-2 transition-all shadow-lg shadow-indigo-500/20 bg-indigo-600 hover:bg-indigo-700 hover:-translate-y-0.5 active:translate-y-0">
-                            <i class="icon-[ri--download-2-line] text-xl"></i>
-                            <span>{{ $.Params.download_label | default "Download" }}</span>
-                        </a>
-                        {{ else }}
-                        <span aria-disabled="true"
-                              class="py-3 px-4 rounded-xl font-bold flex items-center justify-center gap-2 bg-gray-300 dark:bg-gray-700 text-gray-500 dark:text-gray-400 cursor-not-allowed">
-                            <i class="icon-[ri--download-2-line] text-xl"></i>
-                            <span>{{ $.Params.download_label | default "Download" }}</span>
-                        </span>
-                        {{ end }}
+                    {{ if $.Params.free }}
+                    {{/* Produk gratis: download dilewatkan modal donasi */}}
+                    {{ partial "services/donate-widget.html" (dict
+                        "url" (. | relURL)
+                        "label" ($.Params.download_label | default "Download")
+                        "buttonClass" "w-full py-3 px-4 rounded-xl font-bold text-white flex items-center justify-center gap-2 transition-all shadow-lg shadow-indigo-500/20 bg-indigo-600 hover:bg-indigo-700 hover:-translate-y-0.5 active:translate-y-0"
+                    ) }}
+                    {{ else }}
+                    <a href="{{ . | relURL }}" download rel="noopener noreferrer"
+                       class="py-3 px-4 rounded-xl font-bold text-white flex items-center justify-center gap-2 transition-all shadow-lg shadow-indigo-500/20 bg-indigo-600 hover:bg-indigo-700 hover:-translate-y-0.5 active:translate-y-0">
+                        <i class="icon-[ri--download-2-line] text-xl"></i>
+                        <span>{{ $.Params.download_label | default "Download" }}</span>
+                    </a>
+                    {{ end }}
                     {{ end }}
 
                     {{ with .Params.landing_url }}
@@ -108,13 +104,13 @@
                 {{ end }}
 
                 <!-- Langkah 2: Bayar via QR (QRIS dinamis bila qris_static diisi) -->
-                {{ if and $payQr .Params.available }}
+                {{ if $payQr }}
                 {{ $step = add $step 1 }}
                 {{ partial "services/qr-payment.html" (dict "page" . "step" $step) }}
                 {{ end }}
 
-                <!-- Langkah 3: Konfirmasi / Kontak -->
-                {{ if or .CurrentSection.Params.contact_wa .CurrentSection.Params.contact_telegram }}
+                <!-- Langkah 3: Konfirmasi / Kontak (hanya untuk item berbayar) -->
+                {{ if and (or .CurrentSection.Params.contact_wa .CurrentSection.Params.contact_telegram) (not .Params.free) }}
                 <div>
                     <p class="flex items-center gap-2 text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider {{ if $payQr }}mb-1{{ else }}mb-3{{ end }}">
                         {{ if $payQr }}{{ $step = add $step 1 }}<span class="w-5 h-5 rounded-full bg-indigo-600 text-white text-[10px] flex items-center justify-center">{{ $step }}</span>{{ end }}
@@ -128,20 +124,18 @@
                          :class="{
                              'grid-cols-2': contact.wa && contact.telegram,
                              'grid-cols-1': !contact.wa || !contact.telegram
-                         }"
-                         {{ if not .Params.available }}x-data="{}" x-tooltip.raw="Produk tidak tersedia"{{ end }}>
-
+                         }">
                         <template x-if="contact.wa">
-                            <button @click="sendTo('whatsapp')" :disabled="{{ not .Params.available }}"
-                                    class="py-3 px-4 rounded-xl font-bold text-white flex items-center justify-center gap-2 transition-all shadow-lg shadow-green-500/20 bg-[#25D366] hover:bg-[#20bd5a] hover:-translate-y-0.5 active:translate-y-0 disabled:bg-gray-400 disabled:shadow-none disabled:cursor-not-allowed">
+                            <button @click="sendTo('whatsapp')"
+                                    class="py-3 px-4 rounded-xl font-bold text-white flex items-center justify-center gap-2 transition-all shadow-lg shadow-green-500/20 bg-[#25D366] hover:bg-[#20bd5a] hover:-translate-y-0.5 active:translate-y-0">
                                 <i class="icon-[ri--whatsapp-fill] text-xl"></i>
                                 <span>WhatsApp</span>
                             </button>
                         </template>
 
                         <template x-if="contact.telegram">
-                            <button @click="sendTo('telegram')" :disabled="{{ not .Params.available }}"
-                                    class="py-3 px-4 rounded-xl font-bold text-white flex items-center justify-center gap-2 transition-all shadow-lg shadow-blue-500/20 bg-[#0088cc] hover:bg-[#0077b5] hover:-translate-y-0.5 active:translate-y-0 disabled:bg-gray-400 disabled:shadow-none disabled:cursor-not-allowed">
+                            <button @click="sendTo('telegram')"
+                                    class="py-3 px-4 rounded-xl font-bold text-white flex items-center justify-center gap-2 transition-all shadow-lg shadow-blue-500/20 bg-[#0088cc] hover:bg-[#0077b5] hover:-translate-y-0.5 active:translate-y-0">
                                 <i class="icon-[ri--telegram-fill] text-xl"></i>
                                 <span>Telegram</span>
                             </button>
@@ -152,16 +146,68 @@
                     </p>
                 </div>
                 {{ end }}
+                {{ else }}
+                <div class="py-6 space-y-4">
+                    <div class="flex items-start gap-3">
+                        <span class="icon-[ri--close-circle-line] text-2xl text-red-300 dark:text-red-700 mt-0.5 flex-shrink-0"></span>
+                        <div class="space-y-1">
+                            <p class="font-bold text-gray-900 dark:text-white">Item Tidak Tersedia</p>
+                            <p class="text-sm text-gray-500 dark:text-gray-400 leading-relaxed">Tanyakan ketersediaan lewat kontak di bawah.</p>
+                        </div>
+                    </div>
+
+                    {{ if or .CurrentSection.Params.contact_wa .CurrentSection.Params.contact_telegram }}
+                    <div class="grid gap-3 pt-2"
+                         :class="{
+                             'grid-cols-2': contact.wa && contact.telegram,
+                             'grid-cols-1': !contact.wa || !contact.telegram
+                         }">
+                        <template x-if="contact.wa">
+                            <button @click="askAvailability('whatsapp')"
+                                    class="py-3 px-4 rounded-xl font-bold text-white flex items-center justify-center gap-2 transition-all shadow-lg shadow-green-500/20 bg-[#25D366] hover:bg-[#20bd5a] hover:-translate-y-0.5 active:translate-y-0">
+                                <i class="icon-[ri--whatsapp-fill] text-xl"></i>
+                                <span>WhatsApp</span>
+                            </button>
+                        </template>
+
+                        <template x-if="contact.telegram">
+                            <button @click="askAvailability('telegram')"
+                                    class="py-3 px-4 rounded-xl font-bold text-white flex items-center justify-center gap-2 transition-all shadow-lg shadow-blue-500/20 bg-[#0088cc] hover:bg-[#0077b5] hover:-translate-y-0.5 active:translate-y-0">
+                                <i class="icon-[ri--telegram-fill] text-xl"></i>
+                                <span>Telegram</span>
+                            </button>
+                        </template>
+                    </div>
+                    {{ end }}
+                </div>
+                {{ end }}
             </div>
         </div>
 
-        <div class="space-y-4">
-            {{ with .Params.support_info }}
-            <div class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl p-4">
-                <p class="text-sm text-gray-500 dark:text-gray-400">Support</p>
-                <a target="_blank" href="{{ . }}" class="font-semibold text-blue-900 dark:text-blue-200 mt-1">{{ . }}</a>
+        {{/* Support global dari _index.md — selalu tampil di sidebar kanan */}}
+        {{ with .CurrentSection.Params.support }}
+        <div class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl p-5">
+            <div class="flex items-center gap-3 mb-4">
+                <div class="w-10 h-10 shrink-0 rounded-xl bg-indigo-100 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+                    <span class="icon-[ri--customer-service-2-line] w-5 h-5"></span>
+                </div>
+                <div class="min-w-0">
+                    <h4 class="text-sm font-bold text-gray-900 dark:text-white">{{ .title | default "Support" }}</h4>
+                    <p class="text-xs text-gray-500 dark:text-gray-400 leading-snug">{{ .description }}</p>
+                </div>
             </div>
+            {{ with .telegram_group }}
+            <a href="{{ . }}" target="_blank" rel="noopener noreferrer"
+               class="flex items-center justify-between gap-2 px-4 py-2.5 rounded-xl bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800 text-sky-700 dark:text-sky-300 text-sm font-semibold hover:bg-sky-100 dark:hover:bg-sky-900/40 transition-colors">
+                <span class="flex items-center gap-2">
+                    <span class="icon-[ri--telegram-2-fill] w-4 h-4"></span>
+                    Grup Telegram
+                </span>
+                <span class="icon-[ri--external-link-line] w-4 h-4"></span>
+            </a>
             {{ end }}
         </div>
+        {{ end }}
+
     </div>
 </aside>

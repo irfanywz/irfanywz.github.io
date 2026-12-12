@@ -26,6 +26,7 @@ export function attachWeb3Form({ form, result, messages, classes, hideAfterMs, o
     form.addEventListener('submit', function (e) {
         e.preventDefault();
 
+        let submitted = false;
         const json = JSON.stringify(Object.fromEntries(new FormData(form)));
 
         if (onStart) onStart(result);
@@ -43,6 +44,7 @@ export function attachWeb3Form({ form, result, messages, classes, hideAfterMs, o
                 const resJson = await response.json();
 
                 if (response.status === 200) {
+                    submitted = true;
                     show(result, messages.success, classes.success);
                 } else {
                     // Galat dari Web3Forms (mis. access key salah)
@@ -56,7 +58,9 @@ export function attachWeb3Form({ form, result, messages, classes, hideAfterMs, o
                 show(result, NETWORK_ERROR_MESSAGE, classes.error);
             })
             .finally(function () {
-                form.reset();
+                // Hanya kosongkan form bila pengiriman benar-benar sukses,
+                // supaya isian pengguna tidak hilang saat terjadi galat.
+                if (submitted) form.reset();
                 setTimeout(() => {
                     result.textContent = '';
                     if (afterHide) afterHide(result);

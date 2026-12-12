@@ -1,13 +1,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-<title>
+{{ $pageTitle := "" }}
 {{ if .IsHome }}
-	{{ site.Title }}
+	{{ $pageTitle = site.Title }}
+{{ else if and (eq .Kind "term") (eq .Section "topics") }}
+	{{ $pageTitle = printf "Topik: %s" .Title }}
+{{ else if and (eq .Kind "term") (eq .Section "keywords") }}
+	{{ $pageTitle = printf "Keyword: %s" .Title }}
 {{ else }}
-	{{ printf "%s | %s" .Title site.Params.title }}
+	{{ $pageTitle = .Title }}
 {{ end }}
-</title>
+<title>{{ $pageTitle }}</title>
 
 <!-- Deskripsi & Author -->
 {{ $description := "" }}

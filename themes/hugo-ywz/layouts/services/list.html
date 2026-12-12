@@ -29,7 +29,7 @@
                 <span class="{{ .Params.icon | default "icon-[ri--store-2-line]" }} text-2xl"></span>
             </div>
             <div class="min-w-0">
-                <h1 class="text-2xl md:text-3xl font-bold text-gray-900 dark:text-white leading-tight">{{ .Title }}</h1>
+                <h1 class="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-900 dark:text-white leading-tight">{{ .Title }}</h1>
                 <p class="text-sm text-gray-500 dark:text-gray-400 mt-0.5 line-clamp-2">{{ .Description }}</p>
             </div>
         </div>
@@ -155,9 +155,6 @@
 
                 <!-- Body -->
                 <div class="p-4 flex flex-col flex-grow">
-                    {{ with $p.Params.category }}
-                    <span class="text-xs font-medium text-gray-500 dark:text-gray-400 mb-1 capitalize truncate">{{ . }}</span>
-                    {{ end }}
                     <h2 class="text-base font-bold text-gray-900 dark:text-white leading-tight mb-1.5 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors line-clamp-2">
                         {{ $p.Title }}
                     </h2>
@@ -169,18 +166,13 @@
                             {{ else if $p.Params.variants }}
                                 {{ $cheapest := index (sort $p.Params.variants "price") 0 }}
                                 <span class="text-xs text-gray-500 dark:text-gray-400 font-medium">Mulai dari</span>
-                                <span class="text-lg font-bold text-indigo-600 dark:text-indigo-400 truncate">{{ $cheapest.display_price }}</span>
+                                <span class="text-lg font-bold text-indigo-600 dark:text-indigo-400">{{ $cheapest.display_price }}</span>
                             {{ else }}
                                 <span class="text-xs text-gray-500 dark:text-gray-400 font-medium">Harga</span>
-                                <span class="text-lg font-bold text-indigo-600 dark:text-indigo-400 truncate">{{ $p.Params.display_price }}</span>
+                                <span class="text-lg font-bold text-indigo-600 dark:text-indigo-400">{{ $p.Params.display_price }}</span>
                             {{ end }}
                         </div>
 
-                        {{ if and $p.Params.variants (not $p.Params.free) }}
-                        <span class="hidden sm:inline px-2.5 py-0.5 text-xs font-medium rounded-full bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-300 flex-shrink-0">
-                            {{ len $p.Params.variants }} Varian
-                        </span>
-                        {{ end }}
                     </div>
                 </div>
             </a>

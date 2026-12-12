@@ -4,7 +4,7 @@ slug: jasa-landing-page
 description: "Landing page cepat, modern, rapi, dan siap pakai menggunakan Hugo atau platform web statis."
 shop_type: "jasa"
 category: "Jasa Web"
-available: true
+available: false
 
 variants:
   - name: "Paket Landing Page Starter"
@@ -15,8 +15,6 @@ variants:
     display_price: "Rp 100.000"
 
 image: "/services/jasa-landing-page.avif"
-
-support_info: "https://t.me/irfanywz"
 
 benefits:
   - icon: "icon-[ri--smartphone-line]"

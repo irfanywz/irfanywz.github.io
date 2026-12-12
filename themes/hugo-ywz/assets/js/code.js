@@ -46,7 +46,7 @@
             if (el.querySelector('.code-header')) return;
 
             var code = el.querySelector('code');
-            var langName = 'CODE';
+            var langName = 'KODE';
 
             if (code) {
                 var langClass = Array.from(code.classList).find(function(c) {
@@ -55,6 +55,10 @@
                 if (langClass) {
                     var lang = langClass.replace('language-', '');
                     langName = langNames[lang] || lang.toUpperCase();
+                }
+
+                if (langName == 'FALLBACK') {
+                    langName = 'KODE';
                 }
             }
 

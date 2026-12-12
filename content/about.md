@@ -14,8 +14,8 @@ tabs:
 # Pengaturan Konten Tab Support
 support:
   title: "Dukungan"
-  description: "Dukungan sangat membantu kelangsungan konten dan pemeliharaan blog ini. Scan QRIS di bawah ini via m-banking atau e-wallet pilihanmu:"
-  qr_image: "qris.avif"
+  description: "Suka dengan aplikasi ini? Beri dukungan dengan mengirimkan donasi melalui QRIS di bawah ini"
+  qr_image: "qris2.avif"
   footer_text: "klik gambar untuk memperbesar"
 
 # DAFTAR ORANG BAIK YANG SUPPORTERS

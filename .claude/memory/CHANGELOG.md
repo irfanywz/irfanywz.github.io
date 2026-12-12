@@ -2,6 +2,26 @@
 
 Terbaru di atas. Format tanggal: bulan-tahun.
 
+## Desember 2026 — perombakan tampilan & konsistensi
+
+**Ditambah**
+- Partial `_partials/services/donate-widget.html`: modal donasi bersama untuk shortcode `donate-download` & tombol unduh produk gratis (QRIS + countdown; `x-teleport` ke body, `z-[200]`).
+- Support global layanan dari `content/services/_index.md` (`support.*`, termasuk `telegram_group`), dirender di sidebar kanan tiap halaman layanan.
+- Data dummy produk (belum ada gambar): dondoen, nosunkit, tubyu-live-app, tubyu-live-panel, tubyu-tracer, tubyu-aplod, tubyu-sentral, maz-auto, sixmufactory.
+
+**Diubah**
+- Konsistensi tipografi: judul H1 halaman diseragamkan (`text-2xl sm:text-3xl md:text-4xl font-bold`); header sidebar (jurnal/tools/prompt) `text-lg sm:text-xl`; ukuran font list sidebar disamakan.
+- `topics/list`: grid 4 kolom desktop; kartu solid + media block 4:3 (gambar `object-contain` / gradasi+ikon); header rata kiri + badge jumlah topik; breadcrumb dihapus.
+- `topics/term`: hapus kartu hero post pertama (seragam).
+- `services/list`: hapus chip varian/kategori; harga tanpa truncate.
+- `purchase-card.html`: gating `available` (aksi beli disembunyikan saat tidak tersedia + CTA tanya ketersediaan); produk gratis tanpa Total/kontak; heading adaptif Produk/Jasa.
+- Halaman `contact`: didesain ulang (satu kartu flat, header rata kiri).
+- `web3form.js`: form hanya di-reset saat sukses.
+
+**Dihapus**
+- Param `support_info` per-item dari konten service & archetype.
+- Kartu hero post pertama di `topics/term` (`list-card-topic-hero.html`).
+
 ## Perapihan dan penyederhanaan (November 2026)
 
 Tujuan: dokumentasi dan alat bantu yang gampang dipahami dan dipakai.

@@ -80,8 +80,8 @@ pagination.pagerSize = 6
   exitIntentContent = "ada artikel menarik lainnya yang bisa dilihat"
 
   # Donasi Domain
-  enableDonationModal = true
-  donationTarget = 60000
+  enableDonationModal = false
+  donationTarget = 60939
   donationCurrent = 0
   donationTitle = "Dukungan"
   donationContent = "Butuh bantuan untuk memperpanjang domain agar web ini tetap aktif"

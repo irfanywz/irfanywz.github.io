@@ -4,7 +4,7 @@ slug: jasa-buat-blog
 description: "Pembuatan blog rapi, siap pakai, dan mudah dikelola untuk pemula, penulis, maupun personal branding."
 shop_type: "jasa"
 category: "Jasa Web"
-available: true
+available: false
 
 variants:
   - name: "Paket Blogspot (Terima Beres)"
@@ -15,8 +15,6 @@ variants:
     display_price: "Rp 100.000"
     
 image: "/services/jasa-bikin-blog.avif"
-
-support_info: "https://t.me/irfanywz"
 
 benefits:
   - icon: "icon-[ri--smartphone-line]"

@@ -23,7 +23,7 @@ Section: `posts`, `journal` (folder bundle tahun/Bulan/nama/index.md), `services
 | `_partials/baseof/` (16) | head, css, js, js-bottom, header/footer, cookie consent, popup, loader, lightbox, terjemahan |
 | `_partials/components/` (35) | music player, aplikasi quote/kosakata/prompt, kartu, paginasi muat lagi, SWG, view-count, `inline-js`, `inline-bundle` |
 | `_partials/posts/` (30) | sidebar, daftar, kartu, `layout/<nama>.html` (dipilih dari front matter `layout`) |
-| `_partials/services/` | `details`, `purchase-card`, `vars` |
+| `_partials/services/` | `details`, `purchase-card`, `vars`, `donate-widget` (modal donasi bersama) |
 | `_partials/config/site-ids.html` | Baca ID AdSense/GA/verifikasi/Firebase dari `[params]` |
 | `_shortcodes/` (34) | kuis, spoiler, steps, youtube-lite, paywall, toc, dst. |
 | `_markup/` (3) | render hook: image, link, table |

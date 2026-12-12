@@ -3,92 +3,129 @@
 
 {{ define "main" }}
 
-<main class="flex-grow bg-white dark:bg-gray-950 transition-colors duration-300">
+<main class="flex-grow bg-white dark:bg-gray-900 transition-colors duration-300">
     
-    <!-- Breadcrumb Simple -->
-    <div class="container max-w-6xl mx-auto px-3 sm:px-6 pt-6 pb-2">
-        <nav class="flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400">
-            <a href="/" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">Home</a>
-            <span class="text-gray-300 dark:text-gray-700">/</span>
-            <span class="text-gray-900 dark:text-white font-medium">{{ .Title }}</span>
-        </nav>
-    </div>
+    {{/* Hitung jumlah topik yang punya artikel (untuk badge header) */}}
+    {{ $topicCount := 0 }}
+    {{ range $name, $taxonomy := site.Taxonomies.topics }}
+        {{ if gt (len (where $taxonomy.Pages "Section" "posts")) 0 }}
+            {{ $topicCount = add $topicCount 1 }}
+        {{ end }}
+    {{ end }}
 
-    <!-- Header Judul Halaman -->
-    <section class="pt-4 pb-6 sm:pb-8">
-        <div class="container max-w-6xl mx-auto px-3 sm:px-6">
-            <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-gray-900 dark:text-white">
-                {{ .Title }}
-            </h1>
-            <p class="text-gray-600 dark:text-gray-400 mt-1.5 sm:mt-2 text-sm sm:text-base">
-                Pilih topik di bawah untuk mulai menjelajahi artikel.
-            </p>
+    <!-- Header Judul Halaman (rata kiri, selaras dengan services/list & contact) -->
+    <section class="pt-8 pb-6 sm:pb-8">
+        <div class="container max-w-6xl mx-auto px-3 sm:px-6 border-b border-gray-100 dark:border-gray-800 pb-6">
+            <div class="flex items-center gap-4">
+                <div class="w-12 h-12 rounded-lg bg-indigo-100 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 flex items-center justify-center flex-shrink-0">
+                    <span class="icon-[ri--folder-open-line] text-2xl"></span>
+                </div>
+                <div class="min-w-0 flex-1">
+                    <h1 class="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-900 dark:text-white leading-tight">{{ .Title }}</h1>
+                    <p class="text-sm text-gray-500 dark:text-gray-400 mt-0.5 line-clamp-2">Pilih topik di bawah untuk mulai menjelajahi artikel.</p>
+                </div>
+                <div class="flex-shrink-0 hidden sm:inline-flex">
+                    <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-100 dark:border-indigo-900/60 text-indigo-700 dark:text-indigo-300 text-xs font-semibold">
+                        <span class="icon-[ri--price-tag-3-line] w-4 h-4"></span>
+                        {{ $topicCount }} Topik
+                    </span>
+                </div>
+            </div>
         </div>
     </section>
 
-    <!-- Grid Card: 2 Kolom di Mobile, 3 Kolom di Desktop -->
+    <!-- Grid Card: 2 Kolom Mobile, 4 Kolom Desktop (kartu solid + ikon) -->
     <section class="pb-20">
         <div class="container max-w-6xl mx-auto px-3 sm:px-6">
-            <div class="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
-                
-                <!-- Loop custom taxonomy 'topics' -->
-                {{ range $name, $taxonomy := site.Taxonomies.topics }}
-                    
-                    {{ $termPage := $taxonomy.Page }}
-                    {{ $filteredPages := where $taxonomy.Pages "Section" "posts" }}
-                    {{ $filteredCount := len $filteredPages }}
 
-                    {{ if gt $filteredCount 0 }}
-                        
-                        <!-- Card Style: Background Image with Overlay -->
-                        <a href="{{ if $termPage }}{{ $termPage.Permalink }}{{ else }}{{ printf "/topics/%s/" ($name | urlize) | absURL }}{{ end }}" class="group relative h-48 sm:h-80 rounded-2xl sm:rounded-3xl overflow-hidden shadow-sm hover:shadow-2xl transition-all duration-500 flex flex-col justify-end p-3.5 sm:p-6 border border-gray-100 dark:border-gray-800 bg-[#b9dcfc]">
-                            
-                            <!-- Background Image -->
-                            {{ if and $termPage $termPage.Params.image }}
-                                <div class="absolute inset-0 z-0">
-                                    <img src="{{ $termPage.Params.image | relURL }}" alt="{{ $name }}" class="w-full h-full object-contain group-hover:scale-110 transition-transform duration-700 ease-out">
-                                </div>
+            {{/* Siapkan data topik: urut alfabetis + hitung artikel di section posts */}}
+            {{ $topics := slice }}
+            {{ range $name, $taxonomy := site.Taxonomies.topics }}
+                {{ $filteredPages := where $taxonomy.Pages "Section" "posts" }}
+                {{ if gt (len $filteredPages) 0 }}
+                    {{ $topics = $topics | append (dict
+                        "name" $name
+                        "page" $taxonomy.Page
+                        "count" (len $filteredPages)) }}
+                {{ end }}
+            {{ end }}
+            {{ $topics = sort $topics "name" }}
+
+            {{/* Set ikon & aksen yang disiklus per kartu (class utuh agar terbaca Tailwind) */}}
+            {{ $icons := slice "ri--folder-open-line" "ri--book-open-line" "ri--lightbulb-line" "ri--rocket-line" "ri--bar-chart-line" "ri--settings-3-line" "ri--palette-line" "ri--code-s-slash-line" }}
+            {{ $accents := slice
+                "bg-indigo-50 text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-400 border-indigo-100 dark:border-indigo-900/50"
+                "bg-amber-50 text-amber-600 dark:bg-amber-950/60 dark:text-amber-400 border-amber-100 dark:border-amber-900/50"
+                "bg-emerald-50 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400 border-emerald-100 dark:border-emerald-900/50"
+                "bg-rose-50 text-rose-600 dark:bg-rose-950/60 dark:text-rose-400 border-rose-100 dark:border-rose-900/50"
+                "bg-purple-50 text-purple-600 dark:bg-purple-950/60 dark:text-purple-400 border-purple-100 dark:border-purple-900/50"
+                "bg-sky-50 text-sky-600 dark:bg-sky-950/60 dark:text-sky-400 border-sky-100 dark:border-sky-900/50"
+                "bg-teal-50 text-teal-600 dark:bg-teal-950/60 dark:text-teal-400 border-teal-100 dark:border-teal-900/50"
+                "bg-orange-50 text-orange-600 dark:bg-orange-950/60 dark:text-orange-400 border-orange-100 dark:border-orange-900/50"
+            }}
+
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
+                {{ range $i, $t := $topics }}
+                    {{ $icon := index $icons (mod $i (len $icons)) }}
+                    {{ $accent := index $accents (mod $i (len $accents)) }}
+                    {{ $termPage := $t.page }}
+
+                    {{/* Gambar topik (kalau ada) untuk dipakai sebagai thumbnail */}}
+                    {{ $image := "" }}
+                    {{ $thumb := "" }}
+                    {{ if and $termPage $termPage.Params.image }}
+                        {{ $res := $termPage.Resources.GetMatch $termPage.Params.image }}
+                        {{ if $res }}
+                            {{ $thumb = $res.Resize "600x avif" }}
+                        {{ else }}
+                            {{ $globalRes := resources.Get $termPage.Params.image }}
+                            {{ if $globalRes }}
+                                {{ $thumb = $globalRes.Resize "600x avif" }}
                             {{ else }}
-                                <div class="absolute inset-0 z-0 bg-gradient-to-br from-indigo-900 via-slate-900 to-gray-900"></div>
+                                {{ $image = $termPage.Params.image | relURL }}
                             {{ end }}
-
-                            <!-- Dark Gradient Overlay -->
-                            <div class="absolute inset-0 z-10 bg-gradient-to-t from-black/90 via-black/50 to-black/20 group-hover:from-black/95 group-hover:via-black/60 transition-colors duration-300"></div>
-
-                            <!-- Badge Jumlah Post -->
-                            <div class="absolute top-2.5 right-2.5 sm:top-4 sm:right-4 z-20">
-                                <span class="bg-white/20 backdrop-blur-md text-white text-[10px] sm:text-xs font-medium px-2 sm:px-3 py-0.5 sm:py-1 rounded-full border border-white/20 shadow-xs">
-                                    {{ $filteredCount }} Artikel
-                                </span>
-                            </div>
-
-                            <!-- Content Overlay -->
-                            <div class="relative z-20 flex flex-col justify-end transform group-hover:-translate-y-1 transition-transform duration-300">
-                                <h2 class="text-sm sm:text-2xl font-bold text-white mb-1 sm:mb-2 group-hover:text-indigo-300 transition-colors line-clamp-1 sm:line-clamp-none">
-                                    {{ if $termPage }}{{ $termPage.Title }}{{ else }}{{ $name | humanize }}{{ end }}
-                                </h2>
-                                
-                                <p class="text-gray-300 text-xs sm:text-sm line-clamp-2 mb-2 sm:mb-4 leading-relaxed font-normal opacity-90 hidden sm:block">
-                                    {{ if and $termPage $termPage.Params.description }}
-                                        {{ $termPage.Params.description }}
-                                    {{ else }}
-                                        Kumpulan artikel dan pembahasan mendalam seputar topik {{ $name | humanize }}.
-                                    {{ end }}
-                                </p>
-
-                                <div class="flex items-center text-[11px] sm:text-xs font-semibold text-indigo-300 group-hover:text-white transition-colors gap-1 sm:gap-1.5">
-                                    <span>Jelajahi</span>
-                                    <span class="icon-[ri--arrow-right-line] w-3 h-3 sm:w-4 sm:h-4 group-hover:translate-x-1 transition-transform"></span>
-                                </div>
-                            </div>
-
-                        </a>
-
+                        {{ end }}
                     {{ end }}
 
-                {{ end }}
+                    <a href="{{ if $termPage }}{{ $termPage.Permalink }}{{ else }}{{ printf "/topics/%s/" ($t.name | urlize) | absURL }}{{ end }}"
+                       class="group bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700/70 hover:border-indigo-300 dark:hover:border-indigo-700/80 hover:shadow-md hover:-translate-y-1 transition-all duration-300 p-4 sm:p-5 flex flex-col justify-between h-full">
 
+                        <div>
+                            <div class="relative w-full aspect-[4/3] rounded-xl overflow-hidden bg-gray-100 dark:bg-gray-900 mb-4">
+                                {{ if $thumb }}
+                                    <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxIiBoZWlnaHQ9IjEiLz4=" data-src="{{ $thumb.RelPermalink }}" width="{{ $thumb.Width }}" height="{{ $thumb.Height }}" alt="{{ if $termPage }}{{ $termPage.Title }}{{ end }}" class="lazyload w-full h-full object-contain group-hover:scale-105 transition-transform duration-500" loading="lazy">
+                                {{ else if $image }}
+                                    <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxIiBoZWlnaHQ9IjEiLz4=" data-src="{{ $image }}" alt="{{ if $termPage }}{{ $termPage.Title }}{{ end }}" class="lazyload w-full h-full object-contain group-hover:scale-105 transition-transform duration-500" loading="lazy">
+                                {{ else }}
+                                    <div class="absolute inset-0 flex items-center justify-center {{ $accent }}">
+                                        <span class="icon-[{{ $icon }}] text-4xl sm:text-5xl"></span>
+                                    </div>
+                                {{ end }}
+                            </div>
+                            <h2 class="text-sm sm:text-lg font-bold text-gray-900 dark:text-white leading-snug line-clamp-2 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
+                                {{ if $termPage }}{{ $termPage.Title }}{{ else }}{{ $t.name | humanize }}{{ end }}
+                            </h2>
+                            <p class="mt-1.5 text-xs text-gray-500 dark:text-gray-400 leading-relaxed line-clamp-2 hidden sm:block">
+                                {{ if and $termPage $termPage.Params.description }}
+                                    {{ $termPage.Params.description }}
+                                {{ else }}
+                                    Jelajahi kumpulan artikel seputar {{ $t.name | humanize }}.
+                                {{ end }}
+                            </p>
+                        </div>
+
+                        <div class="mt-4 pt-3 border-t border-gray-100 dark:border-gray-700/70 flex items-center justify-between">
+                            <span class="text-xs font-medium text-gray-500 dark:text-gray-400">{{ $t.count }} Artikel</span>
+                            <span class="flex items-center gap-1 text-xs font-semibold text-indigo-600 dark:text-indigo-400 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all">
+                                Jelajahi
+                                <span class="icon-[ri--arrow-right-line] w-3.5 h-3.5"></span>
+                            </span>
+                        </div>
+
+                    </a>
+                {{ end }}
             </div>
+
         </div>
     </section>
 
