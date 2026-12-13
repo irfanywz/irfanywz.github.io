@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mengarahkan...</title>
+    <meta name="robots" content="noindex, follow">
+    {{ partial "google_analytics.html" . }}
+
+    {{ partial "components/inline-js.html" (dict "src" "js/pages/go-redirect.js") }}
+</head>
+<body style="background: #111; color: #fff; font-family: sans-serif; text-align: center; padding-top: 20vh;">
+    <p id="status">Mengarahkan ulang ke produk...</p>
+</body>
+</html>

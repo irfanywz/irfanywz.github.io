@@ -1,0 +1,209 @@
+{{ define "head" }}
+{{ end }}
+
+{{ define "main" }}
+    {{/* Ikon cuaca: kelas warna ditulis utuh agar terdeteksi Tailwind */}}
+    {{ $wIcon := "ri--sun-line" }}
+    {{ $wColor := "text-gray-400" }}
+    {{ if eq .Params.weather "Hujan" }}
+        {{ $wIcon = "ri--rainy-line" }}{{ $wColor = "text-blue-500" }}
+    {{ else if eq .Params.weather "Badai" }}
+        {{ $wIcon = "ri--thunderstorms-line" }}{{ $wColor = "text-purple-500" }}
+    {{ else if eq .Params.weather "Cerah" }}
+        {{ $wIcon = "ri--sun-line" }}{{ $wColor = "text-amber-500" }}
+    {{ else if eq .Params.weather "Berawan" }}
+        {{ $wIcon = "ri--cloudy-line" }}{{ $wColor = "text-gray-400" }}
+    {{ else if eq .Params.weather "Mendung" }}
+        {{ $wIcon = "ri--cloudy-line" }}{{ $wColor = "text-gray-500" }}
+    {{ end }}
+
+    {{ $month := i18n .Date.Month }}
+    {{ $dayName := i18n .Date.Weekday }}
+
+    <main class="flex-grow bg-stone-50 dark:bg-gray-900 transition-colors duration-300">
+        <article class="container max-w-3xl mx-auto px-3 sm:px-6 pt-7 pb-14 sm:pb-20">
+
+            <!-- ================= KARTU CATATAN ================= -->
+            <div class="relative rounded-2xl border border-stone-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-[0_2px_20px_-8px_rgba(28,25,23,0.10)]">
+
+                <!-- Tab kategori + tombol kembali menempel di tepi atas -->
+                <div class="absolute -top-3 left-5 sm:left-8 flex flex-wrap items-center gap-1.5 z-10">
+                    <a href="{{ .CurrentSection.RelPermalink }}" class="group inline-flex items-center gap-1 px-3 py-1 rounded-t-lg rounded-b-sm text-[10px] font-bold uppercase tracking-[0.14em] bg-white dark:bg-gray-800 text-gray-500 dark:text-gray-400 border border-stone-200 dark:border-gray-700 border-b-0 shadow-sm hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">
+                        <span class="icon-[ri--arrow-left-line] w-3 h-3 group-hover:-translate-x-0.5 transition-transform"></span>
+                        Semua Jurnal
+                    </a>
+                    {{ range .Params.journal_category }}
+                        <span class="inline-flex items-center gap-1 px-3 py-1 rounded-t-lg rounded-b-sm text-[10px] font-bold uppercase tracking-[0.14em] bg-indigo-600 text-white shadow-sm">
+                            <span class="icon-[ri--price-tag-3-fill] w-3 h-3"></span>
+                            {{ . }}
+                        </span>
+                    {{ end }}
+                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-t-lg rounded-b-sm text-[10px] font-bold uppercase tracking-[0.14em] bg-stone-50 dark:bg-gray-900 text-gray-500 dark:text-gray-400 border border-stone-200 dark:border-gray-700 border-b-0">
+                        catatan
+                    </span>
+                </div>
+
+                <!-- Baris lubang spiral -->
+                <div class="flex items-center justify-between gap-1.5 px-4 sm:px-8 pt-6 pb-3 border-b border-dashed border-stone-200 dark:border-gray-700">
+                    {{ range seq 1 22 }}
+                        <span class="w-2 h-2 rounded-full bg-stone-100 dark:bg-gray-700 border border-stone-200 dark:border-gray-600 flex-shrink-0"></span>
+                    {{ end }}
+                </div>
+
+                <!-- Kepala catatan -->
+                <header class="px-4 sm:px-8 pt-6 pb-4 border-b border-stone-200 dark:border-gray-700/70">
+                    <div class="flex flex-wrap items-end justify-between gap-4">
+                        <div class="min-w-0">
+                            <!-- Tanggal tulisan tangan (mono, miring) -->
+                            <p class="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] font-mono italic text-stone-500 dark:text-stone-400 mb-2">
+                                <span class="icon-[ri--calendar-line] w-3.5 h-3.5"></span>
+                                {{ $dayName }}, {{ .Date.Day }} {{ $month }} {{ .Date.Year }}
+                                <span class="text-stone-300 dark:text-gray-600">·</span>
+                                {{ .Date.Format "15:04" }}
+                            </p>
+                            <h1 class="text-[1.6rem] sm:text-3xl md:text-4xl font-bold text-gray-900 dark:text-white leading-[1.15] tracking-tight">{{ .Title }}</h1>
+
+                            {{ with .Description }}
+                                <p class="mt-2 text-sm text-gray-500 dark:text-gray-400 leading-relaxed">{{ . }}</p>
+                            {{ end }}
+                        </div>
+
+                        <!-- Stempel cuaca -->
+                        <div class="flex items-center gap-2 flex-shrink-0">
+                            {{ with .Params.weather }}
+                                <span class="inline-flex flex-col items-center justify-center w-16 h-16 rounded-full border-2 border-dashed border-stone-300 dark:border-gray-600 text-stone-700 dark:text-stone-400 -rotate-6">
+                                    <span class="icon-[{{ $wIcon }}] w-5 h-5 {{ $wColor }}"></span>
+                                    <span class="text-[8px] font-bold uppercase tracking-wider mt-0.5">{{ . }}</span>
+                                </span>
+                            {{ end }}
+                        </div>
+                    </div>
+
+                    <!-- Meta kecil -->
+                    <div class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] text-gray-500 dark:text-gray-400">
+                        {{ with .Params.location }}
+                            <span class="flex items-center gap-1">
+                                <span class="icon-[ri--map-pin-line] w-3.5 h-3.5 text-rose-500"></span>{{ . }}
+                            </span>
+                        {{ end }}
+                        <span class="flex items-center gap-1">
+                            <span class="icon-[ri--timer-line] w-3.5 h-3.5 text-indigo-500"></span>{{ .ReadingTime }} mnt baca
+                        </span>
+                        <span class="flex items-center gap-1 font-mono">
+                            <span class="icon-[ri--file-text-line] w-3.5 h-3.5 text-gray-400"></span>{{ .WordCount }} kata
+                        </span>
+                    </div>
+                </header>
+
+                <!-- ================= ISI BERBARIS (RULED) ================= -->
+                <div class="relative px-4 sm:px-8 pt-6 pb-8">
+                    {{/* Garis ruled: tinggi 2rem mengikuti line-height isi */}}
+                    <div aria-hidden="true" class="pointer-events-none absolute inset-x-4 sm:inset-x-8 top-6 bottom-8"
+                         style="background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 31px, rgb(231 229 228 / 0.75) 31px, rgb(231 229 228 / 0.75) 32px);"></div>
+
+                    <div class="relative prose prose-sm sm:prose-base dark:prose-invert max-w-none leading-8 prose-headings:tracking-tight prose-p:mt-0 prose-p:mb-8 prose-p:leading-8 prose-li:my-0 prose-headings:bg-white dark:prose-headings:bg-gray-800 prose-headings:py-1 prose-headings:inline-block">
+                        {{ with .Content }}
+                            {{ . | safeHTML }}
+                        {{ end }}
+                    </div>
+                </div>
+
+                <!-- ================= FOOTER KARTU ================= -->
+                <div class="px-4 sm:px-8 py-5 border-t border-dashed border-stone-200 dark:border-gray-700">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                        {{ partial "components/reaction.html" . }}
+
+                        <div class="text-xs text-gray-500 dark:text-gray-400 w-full sm:w-auto sm:text-right">
+                            <p class="font-mono italic text-stone-500 dark:text-stone-400">— sampai jumpa di catatan berikutnya,</p>
+                            <div class="flex items-center justify-between sm:justify-end gap-3 mt-1">
+                                <span class="font-bold text-gray-900 dark:text-white text-sm">Irfan</span>
+                                <span class="flex items-center gap-1 text-[11px] text-rose-500 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 px-2 py-0.5 rounded-md border border-rose-100 dark:border-rose-900/50 font-mono">
+                                    <span class="icon-[ri--fire-line] w-3.5 h-3.5"></span>
+                                    {{ partial "components/view-count.html" . }}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    {{ if .Params.tags }}
+                        <div class="mt-4 flex flex-wrap items-center gap-1.5">
+                            {{ range .Params.tags }}
+                                <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium text-stone-600 dark:text-stone-300/80 bg-stone-100 dark:bg-gray-900/60 border border-stone-200 dark:border-gray-700">
+                                    <span class="text-stone-400 dark:text-gray-600 mr-0.5">#</span>{{ . }}
+                                </span>
+                            {{ end }}
+                        </div>
+                    {{ end }}
+                </div>
+            </div>
+
+            <!-- ================= NAVIGASI ================= -->
+            <nav class="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {{ with .PrevInSection }}
+                    <a href="{{ .RelPermalink }}" class="group flex items-center gap-3 p-4 rounded-xl bg-white dark:bg-gray-800 border border-stone-200 dark:border-gray-700 hover:-rotate-1 hover:shadow-md transition-all">
+                        <span class="w-9 h-9 rounded-full bg-stone-100 dark:bg-gray-900 text-stone-700 dark:text-stone-400 flex items-center justify-center flex-shrink-0">
+                            <span class="icon-[ri--arrow-left-line] w-4 h-4"></span>
+                        </span>
+                        <span class="min-w-0">
+                            <span class="block text-[9px] font-bold uppercase tracking-[0.16em] text-gray-400">Sebelumnya</span>
+                            <span class="block text-xs sm:text-sm font-semibold text-gray-800 dark:text-gray-100 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors line-clamp-2 leading-snug">{{ .Title }}</span>
+                        </span>
+                    </a>
+                {{ end }}
+
+                {{ with .NextInSection }}
+                    <a href="{{ .RelPermalink }}" class="group flex items-center gap-3 p-4 rounded-xl bg-white dark:bg-gray-800 border border-stone-200 dark:border-gray-700 hover:rotate-1 hover:shadow-md transition-all sm:flex-row-reverse sm:text-right">
+                        <span class="w-9 h-9 rounded-full bg-stone-100 dark:bg-gray-900 text-stone-700 dark:text-stone-400 flex items-center justify-center flex-shrink-0">
+                            <span class="icon-[ri--arrow-right-line] w-4 h-4"></span>
+                        </span>
+                        <span class="min-w-0">
+                            <span class="block text-[9px] font-bold uppercase tracking-[0.16em] text-gray-400">Selanjutnya</span>
+                            <span class="block text-xs sm:text-sm font-semibold text-gray-800 dark:text-gray-100 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors line-clamp-2 leading-snug">{{ .Title }}</span>
+                        </span>
+                    </a>
+                {{ end }}
+            </nav>
+
+            <!-- ================= CATATAN LAINNYA ================= -->
+            {{ $otherPages := where (where .CurrentSection.Pages "Permalink" "!=" .Permalink) "Kind" "page" }}
+            {{ $randomPages := $otherPages | shuffle | first 3 }}
+
+            {{ if gt (len $randomPages) 0 }}
+                <section class="mt-12">
+                    <div class="flex items-center justify-between mb-4">
+                        <h2 class="text-xs font-bold uppercase tracking-[0.18em] text-stone-500 dark:text-stone-400 flex items-center gap-2">
+                            <span class="icon-[ri--sticky-note-line] w-4 h-4"></span>
+                            Catatan Lainnya
+                        </h2>
+                        <a href="{{ .CurrentSection.RelPermalink }}" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">Lihat semua</a>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        {{ range $randomPages }}
+                            <a href="{{ .RelPermalink }}" class="group relative flex flex-col justify-between p-4 rounded-lg bg-white dark:bg-gray-800 border border-stone-200 dark:border-gray-700 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all">
+                                {{/* selotip dekoratif */}}
+                                <span aria-hidden="true" class="absolute -top-1.5 left-1/2 -translate-x-1/2 w-10 h-3 bg-stone-200 dark:bg-gray-600/60 rotate-[-3deg] rounded-sm"></span>
+                                <div>
+                                    <span class="text-[10px] font-mono text-stone-500 dark:text-stone-400/70 block mb-1.5">
+                                        {{ .Date.Format "02 Jan 2006" }}
+                                    </span>
+                                    <h3 class="text-xs sm:text-sm font-bold text-gray-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors line-clamp-2 leading-snug">
+                                        {{ .Title }}
+                                    </h3>
+                                </div>
+                                <div class="mt-3 flex items-center gap-1 text-[11px] font-semibold text-stone-500 dark:text-stone-400/70 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
+                                    <span>Baca catatan</span>
+                                    <span class="icon-[ri--arrow-right-s-line] w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform"></span>
+                                </div>
+                            </a>
+                        {{ end }}
+                    </div>
+                </section>
+            {{ end }}
+        </article>
+    </main>
+{{ end }}
+
+{{ define "footer" }}
+    {{ partial "components/view-count-js.html" . }}
+{{ end }}

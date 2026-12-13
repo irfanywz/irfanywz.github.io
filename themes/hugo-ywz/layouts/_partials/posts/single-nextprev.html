@@ -1,0 +1,152 @@
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-8 pt-6 border-t border-gray-100 dark:border-gray-700">
+    
+    <!-- Tombol Sebelumnya (Prev Post) -->
+    <div class="flex">
+        {{ $pages := .CurrentSection.Pages.ByDate }}
+        {{ with $pages.Prev . }}
+            {{ $prev := . }}
+            <a href="{{ $prev.RelPermalink }}" title="{{ $prev.Title }}" class="flex items-center gap-4 p-4 w-full bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl hover:border-indigo-500 dark:hover:border-indigo-500 transition-all shadow-sm group">
+                
+                <!-- Thumbnail Gambar (Jika ada) -->
+                {{ $hasImage := false }}
+                <div class="w-16 h-16 flex-shrink-0 rounded-xl overflow-hidden bg-gray-100 dark:bg-gray-700 border border-gray-200 dark:border-gray-700 relative">
+                    {{ if $prev.Params.image }}
+                        {{ $imgPath := $prev.Params.image }}
+                        {{ $cleanPath := strings.TrimPrefix "/" $imgPath }}
+
+                        {{ $resourceImg := $prev.Resources.GetMatch $cleanPath }}
+                        {{ $globalImg := resources.Get $cleanPath }}
+
+                        {{ if $resourceImg }}
+                            {{ $hasImage = true }}
+                            {{ if eq $resourceImg.MediaType.SubType "svg" }}
+                                <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxIiBoZWlnaHQ9IjEiLz4=" data-src="{{ $resourceImg.RelPermalink }}" alt="{{ $prev.Title }}" class="lazyload w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy">
+                            {{ else }}
+                                {{ $thumb := $resourceImg.Resize "1000x avif" }}
+                                <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxIiBoZWlnaHQ9IjEiLz4=" data-src="{{ $thumb.RelPermalink }}" width="{{ $thumb.Width }}" height="{{ $thumb.Height }}" alt="{{ $prev.Title }}" class="lazyload w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy">
+                            {{ end }}
+
+                        {{ else if $globalImg }}
+                            {{ $hasImage = true }}
+                            {{ if eq $globalImg.MediaType.SubType "svg" }}
+                                <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxIiBoZWlnaHQ9IjEiLz4=" data-src="{{ $globalImg.RelPermalink }}" alt="{{ $prev.Title }}" class="lazyload w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy">
+                            {{ else }}
+                                {{ $thumbGlobal := $globalImg.Resize "1000x avif" }}
+                                <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxIiBoZWlnaHQ9IjEiLz4=" data-src="{{ $thumbGlobal.RelPermalink }}" width="{{ $thumbGlobal.Width }}" height="{{ $thumbGlobal.Height }}" alt="{{ $prev.Title }}" class="lazyload w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy">
+                            {{ end }}
+
+                        {{ else if (fileExists (printf "static/%s" $cleanPath)) }}
+                            {{ $hasImage = true }}
+                            <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxIiBoZWlnaHQ9IjEiLz4=" data-src="{{ $imgPath | relURL }}" alt="{{ $prev.Title }}" class="lazyload w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy">
+
+                        {{ else if (strings.HasPrefix $imgPath "http") }}
+                            {{ $hasImage = true }}
+                            <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxIiBoZWlnaHQ9IjEiLz4=" data-src="{{ $imgPath }}" alt="{{ $prev.Title }}" class="lazyload w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy">
+                        {{ end }}
+                    {{ end }}
+
+                    <!-- Fallback Placeholder -->
+                    {{ if not $hasImage }}
+                        <div class="w-full h-full bg-gradient-to-br from-indigo-50/50 via-gray-100 to-indigo-100/30 dark:from-gray-900 dark:via-gray-800 dark:to-indigo-950/30 flex items-center justify-center text-indigo-500/70 dark:text-indigo-400/50 group-hover:scale-105 transition-transform duration-300">
+                            <span class="icon-[ri--article-line] w-6 h-6"></span>
+                        </div>
+                    {{ end }}
+
+                    <!-- Badge Premium di Thumbnail -->
+                    {{ if $prev.Params.premium }}
+                        <span class="absolute top-1 right-1 w-5 h-5 bg-white/90 dark:bg-gray-900/80 backdrop-blur-md border border-amber-500/30 text-amber-600 dark:text-amber-400 rounded-full shadow-sm flex items-center justify-center z-10 transition-transform duration-300 group-hover:scale-105" title="Konten Premium">
+                            <span class="icon-[lucide--crown] w-2.5 h-2.5"></span>
+                        </span>
+                    {{ end }}
+                </div>
+
+                <!-- Panah & Judul -->
+                <div class="flex-grow min-w-0">
+                    <span class="inline-flex items-center gap-1 text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider mb-1">
+                        <span class="icon-[ri--arrow-left-s-line] w-4 h-4"></span> Sebelumnya
+                    </span>
+                    <h4 class="text-sm font-medium text-gray-800 dark:text-gray-200 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors line-clamp-1">
+                        {{ $prev.Title }}
+                    </h4>
+                </div>
+            </a>
+        {{ else }}
+            <!-- Placeholder kosong jika tidak ada post sebelumnya -->
+            <div class="hidden md:block"></div>
+        {{ end }}
+    </div>
+
+    <!-- Tombol Selanjutnya (Next Post) -->
+    <div class="flex justify-end">
+        {{ with $pages.Next . }}
+            {{ $next := . }}
+            <a href="{{ $next.RelPermalink }}" title="{{ $next.Title }}" class="flex items-center justify-end gap-4 p-4 w-full bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl hover:border-indigo-500 dark:hover:border-indigo-500 transition-all shadow-sm group text-right">
+                
+                <!-- Judul & Panah -->
+                <div class="flex-grow min-w-0">
+                    <span class="inline-flex items-center justify-end gap-1 text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider mb-1">
+                        Selanjutnya <span class="icon-[ri--arrow-right-s-line] w-4 h-4"></span>
+                    </span>
+                    <h4 class="text-sm font-medium text-gray-800 dark:text-gray-200 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors line-clamp-1">
+                        {{ $next.Title }}
+                    </h4>
+                </div>
+
+                <!-- Thumbnail Gambar (Jika ada) -->
+                {{ $hasImageNext := false }}
+                <div class="w-16 h-16 flex-shrink-0 rounded-xl overflow-hidden bg-gray-100 dark:bg-gray-700 border border-gray-200 dark:border-gray-700 order-last relative">
+                    {{ if $next.Params.image }}
+                        {{ $imgPathNext := $next.Params.image }}
+                        {{ $cleanPathNext := strings.TrimPrefix "/" $imgPathNext }}
+
+                        {{ $resourceImgNext := $next.Resources.GetMatch $cleanPathNext }}
+                        {{ $globalImgNext := resources.Get $cleanPathNext }}
+
+                        {{ if $resourceImgNext }}
+                            {{ $hasImageNext = true }}
+                            {{ if eq $resourceImgNext.MediaType.SubType "svg" }}
+                                <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxIiBoZWlnaHQ9IjEiLz4=" data-src="{{ $resourceImgNext.RelPermalink }}" alt="{{ $next.Title }}" class="lazyload w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy">
+                            {{ else }}
+                                {{ $thumbNext := $resourceImgNext.Resize "1000x avif" }}
+                                <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxIiBoZWlnaHQ9IjEiLz4=" data-src="{{ $thumbNext.RelPermalink }}" width="{{ $thumbNext.Width }}" height="{{ $thumbNext.Height }}" alt="{{ $next.Title }}" class="lazyload w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy">
+                            {{ end }}
+
+                        {{ else if $globalImgNext }}
+                            {{ $hasImageNext = true }}
+                            {{ if eq $globalImgNext.MediaType.SubType "svg" }}
+                                <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxIiBoZWlnaHQ9IjEiLz4=" data-src="{{ $globalImgNext.RelPermalink }}" alt="{{ $next.Title }}" class="lazyload w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy">
+                            {{ else }}
+                                {{ $thumbGlobalNext := $globalImgNext.Resize "1000x avif" }}
+                                <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxIiBoZWlnaHQ9IjEiLz4=" data-src="{{ $thumbGlobalNext.RelPermalink }}" width="{{ $thumbGlobalNext.Width }}" height="{{ $thumbGlobalNext.Height }}" alt="{{ $next.Title }}" class="lazyload w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy">
+                            {{ end }}
+
+                        {{ else if (fileExists (printf "static/%s" $cleanPathNext)) }}
+                            {{ $hasImageNext = true }}
+                            <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxIiBoZWlnaHQ9IjEiLz4=" data-src="{{ $imgPathNext | relURL }}" alt="{{ $next.Title }}" class="lazyload w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy">
+
+                        {{ else if (strings.HasPrefix $imgPathNext "http") }}
+                            {{ $hasImageNext = true }}
+                            <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxIiBoZWlnaHQ9IjEiLz4=" data-src="{{ $imgPathNext }}" alt="{{ $next.Title }}" class="lazyload w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy">
+                        {{ end }}
+                    {{ end }}
+
+                    <!-- Fallback Placeholder -->
+                    {{ if not $hasImageNext }}
+                        <div class="w-full h-full bg-gradient-to-br from-indigo-50/50 via-gray-100 to-indigo-100/30 dark:from-gray-900 dark:via-gray-800 dark:to-indigo-950/30 flex items-center justify-center text-indigo-500/70 dark:text-indigo-400/50 group-hover:scale-105 transition-transform duration-300">
+                            <span class="icon-[ri--article-line] w-6 h-6"></span>
+                        </div>
+                    {{ end }}
+
+                    <!-- Badge Premium di Thumbnail -->
+                    {{ if $next.Params.premium }}
+                        <span class="absolute top-1 right-1 w-5 h-5 bg-white/90 dark:bg-gray-900/80 backdrop-blur-md border border-amber-500/30 text-amber-600 dark:text-amber-400 rounded-full shadow-sm flex items-center justify-center z-10 transition-transform duration-300 group-hover:scale-105" title="Konten Premium">
+                            <span class="icon-[lucide--crown] w-2.5 h-2.5"></span>
+                        </span>
+                    {{ end }}
+                </div>
+
+            </a>
+        {{ end }}
+    </div>
+
+</div>

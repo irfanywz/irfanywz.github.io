@@ -1,0 +1,25 @@
+{{- /*
+  posts/breadcrumb.html — remah roti ringkas untuk halaman post.
+  Params (dict):
+    page       : halaman (. )
+    container  : class container, mis. "max-w-6xl" atau "max-w-3xl"
+*/ -}}
+{{- $page := .page -}}
+{{- $container := .container | default "max-w-6xl" -}}
+<div class="container {{ $container }} mx-auto px-4 sm:px-6 pt-4 pb-2">
+    <nav aria-label="Breadcrumb" class="inline-flex items-center gap-1.5 text-[11px] font-medium text-gray-500 dark:text-gray-400 bg-gray-50 dark:bg-gray-800/50 rounded-full px-3 py-1 border border-gray-200/70 dark:border-gray-700/60 max-w-full">
+        <a href="/" class="inline-flex items-center gap-1 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors shrink-0">
+            <span class="icon-[ri--home-4-line] w-3.5 h-3.5"></span>
+            <span>Beranda</span>
+        </a>
+
+        {{ with $page.Params.topics }}
+            {{ $firstTopic := index . 0 }}
+            <span class="icon-[ri--arrow-right-s-line] w-3.5 h-3.5 text-gray-300 dark:text-gray-600 shrink-0"></span>
+            <a href="/topics/{{ $firstTopic | urlize }}/" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors truncate max-w-[8rem]">{{ $firstTopic }}</a>
+        {{ end }}
+
+        <span class="icon-[ri--arrow-right-s-line] w-3.5 h-3.5 text-gray-300 dark:text-gray-600 shrink-0"></span>
+        <span class="text-gray-900 dark:text-white font-semibold truncate">{{ $page.Title }}</span>
+    </nav>
+</div>

@@ -1,0 +1,30 @@
+{{ define "head" }}
+    {{ if .Params.premium }}
+        {{ partial "components/swg-metadata.html" . }}
+    {{ end }}
+
+    {{ if eq (.Params.layout | default "") "naskah" }}
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,600;1,400&family=Merriweather:wght@400;700&family=Poppins:wght@400;500;600;700&family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
+    {{ end }}
+
+{{ end }}
+
+{{ define "config" }}
+    {{ if eq (.Params.layout | default "") "naskah" }}
+        {{ .Store.Set "hideHeader" true }}
+        {{ .Store.Set "hideFooter" true }}
+    {{ end }}
+{{ end }}
+
+{{ define "main" }}    
+    {{ $layout := .Params.layout | default "withsidebar" }}
+    {{ partial (printf "posts/layout/%s.html" $layout) . }}
+{{ end }}
+
+{{ define "footer" }}
+    {{ if .Params.premium }}
+        {{ partial "components/swg-js.html" . }}
+    {{ end }}
+    {{ partial "components/disqus-count-js.html" . }}
+    {{ partial "components/view-count-js.html" . }}
+{{ end }}

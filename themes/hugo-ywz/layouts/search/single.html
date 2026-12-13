@@ -1,0 +1,73 @@
+{{ define "head" }}
+{{ end }}
+
+{{ define "config" }}
+    {{ .Store.Set "noIndex" true }}
+{{ end }}
+
+{{ define "main" }}
+    <div class="min-h-[calc(100vh-200px)] bg-white dark:bg-gray-900 transition-colors duration-300">
+        <div class="container max-w-3xl mx-auto px-4 py-10 sm:py-14">
+
+            <!-- Header -->
+            <header class="mb-6">
+                <h1 class="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white mb-2 flex items-center gap-2">
+                    <span class="icon-[lucide--search] w-6 h-6 text-indigo-600 dark:text-indigo-400"></span>
+                    {{ .Title }}
+                </h1>
+                <p class="text-sm text-gray-500 dark:text-gray-400">{{ .Description }}</p>
+            </header>
+
+            <!-- Search Input -->
+            <div class="relative mb-4">
+                <div class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none">
+                    <span class="icon-[lucide--search] w-5 h-5"></span>
+                </div>
+                <input
+                    type="text"
+                    id="searchInput"
+                    class="w-full pl-12 pr-11 py-3 text-base border border-gray-200 dark:border-gray-700 rounded-xl bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all placeholder-gray-400 dark:placeholder-gray-500"
+                    placeholder="Cari artikel, topik, atau kata kunci..."
+                    autocomplete="off"
+                >
+                <button id="clearSearch" class="hidden absolute right-3 top-1/2 -translate-y-1/2 p-1 text-gray-400 hover:text-rose-500 dark:hover:text-rose-400 transition-colors rounded-full" aria-label="Hapus pencarian">
+                    <span class="icon-[lucide--x] w-5 h-5"></span>
+                </button>
+            </div>
+
+            <!-- Stats (disembunyikan sampai ada pencarian) -->
+            <div id="searchStats" class="hidden mb-2">
+                <div class="flex justify-between items-center text-xs text-gray-500 dark:text-gray-400">
+                    <span id="resultCount">0 hasil</span>
+                    <span id="searchTime" class="tabular-nums"></span>
+                </div>
+            </div>
+
+            <!-- Search Results -->
+            <div id="searchResults" class="hidden">
+                <div id="searchResultsContainer" class="divide-y divide-gray-100 dark:divide-gray-800 border-t border-gray-100 dark:border-gray-800">
+                    <!-- Results will be populated by JavaScript -->
+                </div>
+            </div>
+
+            <!-- No Results -->
+            <div id="noResults" class="hidden py-16 text-center">
+                <span class="icon-[lucide--search-x] w-10 h-10 mx-auto text-gray-300 dark:text-gray-600 mb-3"></span>
+                <h3 class="text-base font-bold text-gray-900 dark:text-white mb-1">Hasil tidak ditemukan</h3>
+                <p class="text-sm text-gray-500 dark:text-gray-400">Coba kata kunci lain yang lebih umum, atau periksa ejaanmu.</p>
+            </div>
+
+            <!-- Initial State -->
+            <div id="initialState" class="py-16 text-center">
+                <span class="icon-[lucide--search] w-10 h-10 mx-auto text-gray-300 dark:text-gray-600 mb-3"></span>
+                <h3 class="text-base font-bold text-gray-900 dark:text-white mb-1">Mulai Pencarian</h3>
+                <p class="text-sm text-gray-500 dark:text-gray-400">Ketikan kata kunci di atas untuk menemukan artikel.</p>
+            </div>
+
+        </div>
+    </div>
+{{ end }}
+
+{{ define "footer" }}
+    {{ partial "components/inline-bundle.html" (dict "src" "js/pages/search/index.js" "params" (dict "indexUrl" ("index.json" | absURL))) }}
+{{ end }}

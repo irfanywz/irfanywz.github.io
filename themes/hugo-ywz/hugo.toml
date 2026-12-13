@@ -1,0 +1,235 @@
+baseURL = "https://irfanywz.web.id/"
+theme = "hugo-ywz"
+locale = "en-us"
+title = "irfanywz"
+copyright = "irfanywz"
+
+enableEmoji = true
+enableGitInfo = true
+enableRobotsTXT = true
+canonifyURLs = true
+
+pagination.pagerSize = 6
+
+[params]
+  version = "2.0.12"
+  # browser icon
+  favicon = "favicon.ico"
+
+  # Optional 64x64 avatar image.
+  # avatar = "https://avatars.githubusercontent.com/u/117440754?v=4"
+  avatar = "avatar.avif"
+
+  author = "irfanywz"
+  description = "Personal web irfanywz, menulis dan berbagi hal menarik seputar teknologi."
+  keywords = "irfanywz, Content Creator Indonesia, YouTube Automation, Creator Tools, Digital Storytelling, irfanywz, Promise ETY, Bogor, Video Strategist, Personal Blog, sedang mempelajari bangun channel youtube yang menghasilkan, dengan harapan tahun ini bisa terkumpul 3 digit"
+
+# Menu Header
+[[menu.main]]
+name = "Beranda"
+url = "/"
+pre = "icon-[ri--home-line]"
+weight = 10
+
+# [[menu.main]]
+# name = "Proyek"
+# url = "/projects/"
+# pre = "icon-[ri--briefcase-2-line]"
+# weight = 20
+
+# [[menu.main]]
+# name = "Tulisan"
+# url = "/posts/"
+# pre = "icon-[ri--article-line]"
+# weight = 30
+
+[[menu.main]]
+name = "Belajar"
+url = "/learn/"
+pre = "icon-[ri--lightbulb-line]"
+weight = 20
+
+[[menu.main]]
+name = "Toko"
+url = "/shop/"
+pre = "icon-[ri--shopping-bag-line]"
+weight = 35
+
+[[menu.main]]
+name = "Kontak"
+url = "/contact/"
+pre = "icon-[ri--mail-line]"
+weight = 40
+
+# menu offcanvas
+# ======================
+
+[[menu.offcanvas]]
+name = "Jurnal"
+url = "/journal/"
+pre = "icon-[ri--newspaper-line]"
+weight = 20
+[menu.offcanvas.params]
+  color = "text-amber-500"
+
+[[menu.offcanvas]]
+name = "Proyek"
+url = "/projects/"
+pre = "icon-[ri--briefcase-2-line]"
+weight = 30
+[menu.offcanvas.params]
+  color = "text-indigo-500"
+
+# [[menu.offcanvas]]
+# name = "Belajar"
+# url = "/learn/"
+# pre = "icon-[ri--lightbulb-line]"
+# weight = 30
+# [menu.offcanvas.params]
+#   color = "text-sky-500"
+
+[[menu.offcanvas]]
+name = "Buku"
+url = "/book-lesson/"
+pre = "icon-[ri--book-open-line]"
+weight = 40
+[menu.offcanvas.params]
+  color = "text-emerald-500"
+
+[[menu.offcanvas]]
+name = "Film"
+url = "/movie-watches/"
+pre = "icon-[ri--movie-2-line]"
+weight = 41
+[menu.offcanvas.params]
+  color = "text-rose-500"
+
+[[menu.offcanvas]]
+name = "Musik"
+url = "/music-playlist/"
+pre = "icon-[ri--music-2-line]"
+weight = 42
+[menu.offcanvas.params]
+  color = "text-violet-500"
+
+[[menu.offcanvas]]
+name = "Game"
+url = "/game-played/"
+pre = "icon-[ri--gamepad-line]"
+weight = 50
+[menu.offcanvas.params]
+  color = "text-fuchsia-500"
+
+[[menu.offcanvas]]
+name = "Alat"
+url = "/tools/"
+pre = "icon-[ri--tools-line]"
+weight = 60
+[menu.offcanvas.params]
+  color = "text-orange-500"
+
+[[menu.offcanvas]]
+name = "Kutipan"
+url = "/quote/"
+pre = "icon-[ri--double-quotes-l]"
+weight = 70
+[menu.offcanvas.params]
+  color = "text-yellow-500"
+
+[[menu.offcanvas]]
+name = "Koleksi"
+url = "/collection/"
+pre = "icon-[ri--stack-line]"
+weight = 80
+[menu.offcanvas.params]
+  color = "text-blue-500"
+
+[[menu.offcanvas]]
+name = "Dokumentasi"
+url = "/docs/"
+pre = "icon-[ri--file-text-line]"
+weight = 91
+[menu.offcanvas.params]
+  color = "text-indigo-500"
+
+# menu bottom mobile
+# ======================
+
+[[menu.bottom]]
+name = "Beranda"
+url = "/"
+pre = "icon-[ri--home-line]"
+weight = 10
+
+[[menu.bottom]]
+name = "Belajar"
+url = "/learn/"
+pre = "icon-[ri--lightbulb-line]"
+weight = 20
+
+# [[menu.bottom]]
+# name = "Tulisan"
+# url = "/posts/"
+# pre = "icon-[ri--article-line]"
+# weight = 30
+
+# [[menu.bottom]]
+# name = "Proyek"
+# url = "/projects/"
+# pre = "icon-[ri--briefcase-2-line]"
+# weight = 20
+
+# menu shop
+[[menu.bottom]]
+name = "Toko"
+url = "/shop/"
+pre = "icon-[ri--shopping-bag-line]"
+weight = 35
+
+[[menu.bottom]]
+name = "Kontak"
+url = "/contact/"
+pre = "icon-[ri--mail-line]"
+weight = 40
+
+[markup]
+  [markup.highlight]
+    codeFences = true
+    guessSyntax = true
+    hl_Lines = ""
+    lineNoStart = 1
+    lineNos = false
+    lineNumbersInTable = true
+    noClasses = false
+    style = "dracula"  # or any other chroma style
+    tabWidth = 4
+
+[taxonomies]
+  tag = 'tags'
+
+# allow html to content .md
+[markup.goldmark.renderer]
+  unsafe = true
+
+# allow shortcodes
+[security]
+  enableInlineShortcodes = true
+
+# output format
+[outputs]
+  home = ["HTML", "RSS", "JSON"]
+
+[outputFormats]
+[outputFormats.JSON]
+  mediaType = "application/json"
+  baseName = "index"
+  isPlainText = true
+  notAlternative = true
+
+[languages.id]
+label = "Indonesian"
+locale = "id"
+
+[services]
+  [services.googleAnalytics]
+    id = 'G-VVGW3VPZZG'

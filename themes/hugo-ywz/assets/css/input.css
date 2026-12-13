@@ -1,0 +1,258 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+@plugin "@iconify/tailwind4";
+
+/* baris ini untuk mengaktifkan dark mode via class .dark */
+@variant dark (&:where(.dark, .dark *));
+
+/* Konfigurasi Source: Deteksi file Hugo relatif dari file ini */
+@source "../../../../content";
+@source "../../../../layouts";
+@source "../../layouts";
+
+
+/* Konfigurasi Tema */
+@theme {
+  --font-sans: 'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  --font-serif: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+  --font-mono: 'JetBrains Mono','Fira Code',Consolas,monospace;
+  --color-primary: #3b82f6;
+  --color-chocolate: #D2691E;
+  --color-chocolate-dark: #8B4513;  
+}
+
+html {
+  font-family: 'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+}
+
+/* fix pre code not wraping */
+@layer base {
+  a {
+    word-break: break-word;
+    overflow-wrap: break-word;
+  }
+
+  /* Target HANYA inline code (backtick tunggal), berikan scroll horizontal */
+  code:not(pre code) {
+    display: inline-block;
+    max-width: 100%;
+    overflow-x: auto;
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+
+  /* Pastikan blok kode multi-line (pre code) tetap aman dengan scroll di elemen pre-nya */
+  pre {
+    overflow-x: auto;
+    max-width: 100%;
+  }
+}
+
+/* Pastikan gambar punya state awal transparan atau ada efek loading */
+.lazyload {
+    opacity: 0;
+}
+
+/* Pas udah ke-load sama Defer */
+.lazyload:not([data-src]) {
+    opacity: 1;
+}
+
+/* Mode Terang (Default) */
+#disqus_wrapper {
+  background-color: #ffffff !important;
+  color: #1f2937 !important;
+}
+
+/* Mode Gelap (Saat class .dark aktif di html/body) */
+.dark #disqus_wrapper {
+  background-color: #030712 !important; /* Gunakan warna background dark theme Anda */
+  color: #f8fafc !important;
+}
+
+/* Bypass error parseColor OKLCH pada Disqus */
+#disqus_thread, 
+#disqus_wrapper, 
+#disqus_thread *, 
+#disqus_wrapper * {
+    color-scheme: light dark;
+}
+
+#disqus_thread iframe {
+    background-color: transparent !important;
+}
+
+/* translate */
+.goog-te-gadget-simple:after {
+  content: "" !important; 
+  position: relative !important; 
+  height: 100% !important; 
+  width: 50px !important; 
+  padding: 10px !important; 
+  z-index: 2 !important; 
+  background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%23000' class='bi bi-translate' viewBox='0 0 16 16'> <path d='M4.545 6.714 4.11 8H3l1.862-5h1.284L8 8H6.833l-.435-1.286H4.545zm1.634-.736L5.5 3.956h-.049l-.679 2.022H6.18z'/> <path d='M0 2a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v3h3a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-3H2a2 2 0 0 1-2-2V2zm2-1a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h7a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1H2zm7.138 9.995c.193.301.402.583.63.846-.748.575-1.673 1.001-2.768 1.292.178.217.451.635.555.867 1.125-.359 2.08-.844 2.886-1.494.777.665 1.739 1.165 2.93 1.472.133-.254.414-.673.629-.89-1.125-.253-2.057-.694-2.82-1.284.681-.747 1.222-1.651 1.621-2.757H14V8h-3v1.047h.765c-.318.844-.74 1.546-1.272 2.13a6.066 6.066 0 0 1-.415-.492 1.988 1.988 0 0 1-.94.31z'/> </svg>") center / 12px no-repeat !important; 
+  background-size: 20px 20px !important; 
+} 
+
+.dark-mode .goog-te-gadget-simple:after {
+  background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%23FFF' class='bi bi-translate' viewBox='0 0 16 16'> <path d='M4.545 6.714 4.11 8H3l1.862-5h1.284L8 8H6.833l-.435-1.286H4.545zm1.634-.736L5.5 3.956h-.049l-.679 2.022H6.18z'/> <path d='M0 2a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v3h3a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-3H2a2 2 0 0 1-2-2V2zm2-1a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h7a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1H2zm7.138 9.995c.193.301.402.583.63.846-.748.575-1.673 1.001-2.768 1.292.178.217.451.635.555.867 1.125-.359 2.08-.844 2.886-1.494.777.665 1.739 1.165 2.93 1.472.133-.254.414-.673.629-.89-1.125-.253-2.057-.694-2.82-1.284.681-.747 1.222-1.651 1.621-2.757H14V8h-3v1.047h.765c-.318.844-.74 1.546-1.272 2.13a6.066 6.066 0 0 1-.415-.492 1.988 1.988 0 0 1-.94.31z'/> </svg>") center / 12px no-repeat !important; 
+  background-size: 20px 20px !important; 
+} 
+
+.goog-te-gadget-simple img, 
+img.goog-te-gadget-icon, 
+.goog-te-menu-value span {
+  display: none !important;
+}
+
+.goog-te-menu-frame {
+  box-shadow: none !important; 
+} 
+
+.goog-te-gadget-simple {
+  background-color: transparent !important; 
+  border-left: none !important; 
+  border-top: none !important; 
+  border-bottom: none !important; 
+  border-right: none !important; 
+  border-radius: 4px !important; 
+}
+
+/* fix main-header sticky when translate is active */
+.translated-ltr .sticky-top, 
+.translated-rtl .sticky-top {
+  top: 40px !important;
+}    
+
+
+[x-cloak] { display: none !important; }
+
+/* Scrollbar tipis khusus panel TOC (toc.html) agar tidak menyatu dengan scroll body */
+.toc-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(203 213 225) transparent; /* slate-300 */
+}
+
+.dark .toc-scroll {
+  scrollbar-color: rgb(51 65 85) transparent; /* slate-700 */
+}
+
+.toc-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+
+.toc-scroll::-webkit-scrollbar-track {
+  background: transparent;
+  margin-block: 6px;
+}
+
+.toc-scroll::-webkit-scrollbar-thumb {
+  background-color: rgb(203 213 225);
+  border-radius: 9999px;
+}
+
+.dark .toc-scroll::-webkit-scrollbar-thumb {
+  background-color: rgb(51 65 85);
+}
+
+.toc-scroll::-webkit-scrollbar-thumb:hover {
+  background-color: rgb(148 163 184); /* slate-400 */
+}
+
+/* Daftar isi di panel TOC: nomor untuk bagian utama, dot + rail untuk sub-bagian */
+.toc-list ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.toc-list nav > ul {
+  counter-reset: toc-item;
+}
+
+.toc-list nav > ul > li {
+  counter-increment: toc-item;
+}
+
+.toc-list a {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.375rem 0.625rem;
+  border-radius: 0.5rem;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: rgb(75 85 99); /* gray-600 */
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.dark .toc-list a {
+  color: rgb(156 163 175); /* gray-400 */
+}
+
+.toc-list a:hover {
+  background-color: rgb(238 242 255); /* indigo-50 */
+  color: rgb(67 56 202); /* indigo-700 */
+}
+
+.dark .toc-list a:hover {
+  background-color: rgba(49 46 129 / 0.4); /* indigo-900/40 */
+  color: rgb(165 180 252); /* indigo-300 */
+}
+
+/* Nomor bagian utama */
+.toc-list nav > ul > li > a {
+  font-weight: 500;
+}
+
+.toc-list nav > ul > li > a::before {
+  content: counter(toc-item);
+  flex: 0 0 1.125rem;
+  padding-top: 0.0625rem;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: rgb(129 140 248); /* indigo-400 */
+}
+
+/* Sub-bagian: rail vertikal + dot, rail sejajar awal teks induk (10px padding + 18px nomor + 8px gap = 36px) */
+.toc-list ul ul {
+  position: relative;
+  margin-left: 2.25rem;
+  margin-top: 0.125rem;
+  padding-left: 0.5rem;
+}
+
+.toc-list ul ul::before {
+  content: "";
+  position: absolute;
+  left: -0.0625rem;
+  top: 0.375rem;
+  bottom: 0.375rem;
+  width: 1px;
+  border-radius: 1px;
+  background-color: rgb(229 231 235); /* gray-200 */
+}
+
+.dark .toc-list ul ul::before {
+  background-color: rgb(55 65 81); /* gray-700 */
+}
+
+.toc-list ul ul a {
+  padding-left: 0.25rem;
+  gap: 0.4375rem;
+  font-size: 0.78125rem;
+}
+
+.toc-list ul ul a::before {
+  content: "";
+  flex: 0 0 4px;
+  width: 4px;
+  height: 4px;
+  margin-top: 0.5rem;
+  border-radius: 9999px;
+  background-color: currentColor;
+  opacity: 0.35;
+}
+

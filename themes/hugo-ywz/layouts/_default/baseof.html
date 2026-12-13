@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="{{ site.Language.Locale }}" dir="{{ or site.Language.Direction `ltr` }}">
+
+<head>
+    {{ block "config" . }}{{ end }} 
+
+    {{ partial "baseof/head.html" . }}
+
+    {{ partialCached "baseof/css.html" . }}
+
+    {{ block "head" . }}{{ end }}
+
+    {{ partialCached "baseof/js.html" . }}
+
+</head>
+
+<body class="bg-white dark:bg-gray-900">
+
+    {{ $hideHeader := .Store.Get "hideHeader" }}
+    {{ if not $hideHeader }}
+        {{ partial "baseof/header.html" . }}
+    {{ end }}
+
+    {{ block "main" . }}{{ end }}
+
+    {{ $hideFooter := .Store.Get "hideFooter" }}
+    {{ if not $hideFooter }}
+        {{ partial "baseof/footer.html" . }}
+        {{ partial "baseof/nav-bottom.html" . }}
+        {{ partial "baseof/nav-offcanvas.html" . }}
+        {{ partialCached "baseof/back-to-top.html" . }}
+    {{ end }}
+    
+
+    <!-- Lightbox Component -->
+    {{ partialCached "baseof/lightbox.html" . }}
+
+    <!-- Cookie Consent Component -->
+    {{ partialCached "baseof/cookie-consent.html" . }}
+
+    {{ partialCached "baseof/donate-modal.html" . }}
+
+    <!-- Exit Intent Popup Component -->
+    {{ if site.Params.enableExitIntent }}{{ partialCached "baseof/exit-intent-popup.html" . }}{{ end }}
+    
+    {{ partialCached "baseof/page-loader.html" . }}
+
+    {{ if not $hideFooter }}
+        {{ partialCached "baseof/js-bottom.html" . }}
+    {{ end }}
+
+    {{ block "footer" . }}{{ end }}
+
+</body>
+
+</html>

@@ -1,0 +1,309 @@
+baseURL = "https://irfanywz.web.id/"
+theme = "hugo-ywz"
+locale = "en-us"
+title = "Personal blog irfanywz"
+copyright = "irfanywz"
+
+enableEmoji = true
+enableGitInfo = true
+enableRobotsTXT = true
+canonifyURLs = true
+
+pagination.pagerSize = 6
+
+[params]
+
+  # title for seo
+  title = "irfanywz"
+  address = "irfanywz.web.id"
+
+  # browser icon
+  favicon = "favicon.ico"
+
+  # Optional 64x64 avatar image.
+  # avatar = "https://avatars.githubusercontent.com/u/117440754?v=4"
+  avatar = "avatar.avif"
+  logo = "logo.avif"
+  logoText = "logo-text.avif"
+  profileDescription = "Hal-hal baik akan sering datang dan terjadi kedalam kehidupanmu"
+
+  author = "irfanywz"
+  description = "blog irfanywz menulis dan berbagi hal menarik seputar konten kreator, affilate, dan youtuber"
+  keywords = "irfanywz, jualan, teknologi, pengembangan diri, konten kreator, youtuber, affiliator, muhamadirfan300899, Bogor, personal blog, jurnal"
+
+  # ID layanan eksternal (dibaca layouts/_partials/config/site-ids.html)
+  adsensePublisherId = "ca-pub-2846006866814506"
+  googleAnalyticsId = "G-VVGW3VPZZG"
+  googleSiteVerification = "lDWGSmP0hlTFnz59wlaQqzwpVJeznar9HRdFtgZnnEI"
+  firebaseDatabaseUrl = "https://counter-view-ddf90-default-rtdb.asia-southeast1.firebasedatabase.app"
+
+
+  # ads on post
+  showAds = false
+  adInterval = 4
+  adCode = '''
+    <div class="w-full">
+        <span class="block text-xs font-semibold tracking-wider text-gray-400 uppercase mb-2">Advertisement</span>
+        <div class="text-sm text-gray-500 dark:text-gray-400">
+            <!-- Contoh jika pakai script AdSense atau banner kustom -->
+            <span>-- Slot Iklan Global dari Confige --</span>
+        </div>
+    </div>
+  '''
+
+  # sidebar configuration
+  showSidebarTopics = true
+  showSidebarPartner = false
+
+  # ads sidebar
+  showAdsSidebar = false
+  adCodeSidebar = '''
+    <div class="w-full">
+        <span class="block text-xs font-semibold tracking-wider text-gray-400 uppercase mb-2">Advertisement</span>
+        <div class="text-sm text-gray-500 dark:text-gray-400">
+            <!-- Contoh jika pakai script AdSense atau banner kustom -->
+            <span>-- Slot Iklan Global dari Config --</span>
+        </div>
+    </div>
+  '''
+
+  # Exit Popup
+  # Popup exit-intent dimatikan. Ubah ke true untuk menyalakan (butuh exitIntentTitle/exitIntentContent di bawah).
+  enableExitIntent = false
+
+  # GA dan AdSense dimuat setelah load + interaksi pertama (keydown/mousemove/mousedown/touchstart/wheel; scroll TIDAK dihitung).
+  # Isi (mis. 5000) agar keduanya tetap dimuat sekian ms setelah load walau tanpa interaksi. 0 = hanya menunggu interaksi.
+  thirdPartyFallbackMs = 0
+
+  # Koordinat widget cuaca di navigasi (Open-Meteo).
+  weatherLatitude = -6.455069401623014
+  weatherLongitude = 106.85066008971673
+  exitIntentTitle = "Tunggu jangan pergi"
+  exitIntentContent = "ada artikel menarik lainnya yang bisa dilihat"
+
+  # Donasi Domain
+  enableDonationModal = false
+  donationTarget = 60939
+  donationCurrent = 0
+  donationTitle = "Dukungan"
+  donationContent = "Butuh bantuan untuk memperpanjang domain agar web ini tetap aktif"
+  domainExpiryDate = "2027-01-30" # Format: Tahun-Bulan-Hari
+
+[params.swg]
+  productId   = "CAowmczhCw:member"
+  productName = "Member"
+
+# Menu Header
+[[menu.main]]
+name = "Beranda"
+url = "/"
+pre = "icon-[ri--home-line]"
+weight = 10
+
+[[menu.main]]
+name = "Topik"
+url = "/topics/"
+pre = "icon-[ri--hashtag]"
+weight = 20
+
+[[menu.main]]
+name = "Toko"
+url = "/services/"
+pre = "icon-[ri--store-2-line]"
+weight = 30
+
+[[menu.main]]
+name = "Kontak"
+url = "/contact/"
+pre = "icon-[ri--mail-line]"
+weight = 35
+
+[[menu.main]]
+name = "Tentang"
+url = "/about/"
+pre = "icon-[lucide--user-round-pen]"
+weight = 40
+
+# menu offcanvas
+# ======================
+
+[[menu.offcanvas]]
+name = "Animasi"
+url = "/animasi/"
+pre = "icon-[ri--movie-line]"
+weight = 10
+[menu.offcanvas.params]
+  # group = "animasiz"
+  color = "text-rose-500"
+
+[[menu.offcanvas]]
+name = "Musik"
+url = "/musik/"
+pre = "icon-[ri--music-2-line]"
+weight = 15
+[menu.offcanvas.params]
+  color = "text-blue-500"
+
+[[menu.offcanvas]]
+name = "Footage"
+url = "/footage/"
+pre = "icon-[ri--video-line]"
+weight = 16
+[menu.offcanvas.params]
+  color = "text-violet-500"
+
+[[menu.offcanvas]]
+name = "Prompt"
+url = "/prompt/"
+pre = "icon-[ri--magic-line]"
+weight = 20
+[menu.offcanvas.params]
+  color = "text-emerald-500"
+
+[[menu.offcanvas]]
+name = "Alat"
+url = "/tools/"
+pre = "icon-[ri--wrench-line]"
+weight = 50
+[menu.offcanvas.params]
+  color = "text-orange-500"
+
+[[menu.offcanvas]]
+name = "Membership"
+url = "/membership"
+pre = "icon-[lucide--crown]"
+weight = 55
+[menu.offcanvas.params]
+  color = "text-amber-500"
+
+# [[menu.offcanvas]]
+# name = "Prompt"
+# url = "/animasi/prompt/"
+# pre = "icon-[ri--magic-line]"
+# weight = 5
+# [menu.offcanvas.params]
+#   group = "Animasi"
+#   group_url = "/animasi/"
+#   dropdown_title = "Animasi"
+#   dropdown_icon = "icon-[ri--movie-line]"
+#   color = "text-rose-500"
+
+# [[menu.offcanvas]]
+# name = "SFX"
+# url = "/animasi/sfx/"
+# pre = "icon-[ri--music-2-line]"
+# weight = 6
+# [menu.offcanvas.params]
+#   group = "Animasi"
+#   color = "text-violet-500"
+
+# [[menu.offcanvas]]
+# name = "Affiliate"
+# url = "/affiliate/"
+# pre = "icon-[ri--stack-line]"
+# weight = 30
+# [menu.offcanvas.params]
+#   color = "text-blue-500"
+
+# menu offcanvas social
+# =======================
+
+[[menu.social]]
+name = "Jurnal"
+url = "/journal"
+pre = "icon-[ri--newspaper-line]"
+weight = 3
+[menu.social.params]
+  color = "text-blue-500"
+
+[[menu.social]]
+name = "Dukungan"
+url = "/support/"
+pre = "icon-[ri--heart-3-line]"
+weight = 4
+[menu.social.params]
+  color = "text-rose-500"
+
+# menu bottom mobile
+# ======================
+
+[[menu.bottom]]
+name = "Beranda"
+url = "/"
+pre = "icon-[ri--home-line]"
+weight = 10
+
+[[menu.bottom]]
+name = "Topik"
+url = "/topics/"
+pre = "icon-[ri--hashtag]"
+weight = 20
+
+[[menu.bottom]]
+name = "Toko"
+url = "/services/"
+pre = "icon-[ri--store-2-line]"
+weight = 30
+
+[[menu.bottom]]
+name = "Kontak"
+url = "/contact/"
+pre = "icon-[ri--mail-line]"
+weight = 35
+
+[[menu.bottom]]
+name = "Tentang"
+url = "/about/"
+pre = "icon-[lucide--user-round-pen]"
+weight = 40
+
+[markup]
+  [markup.highlight]
+    codeFences = true
+    guessSyntax = true
+    lineNoStart = 1
+    lineNos = false
+    lineNumbersInTable = true
+    noClasses = false
+    style = "dracula"  # or any other chroma style
+    tabWidth = 2
+
+[taxonomies]
+  keyword = 'keywords'
+  topic = "topics"
+
+[permalinks]
+  posts = "/:slug/"
+
+# allow html to content .md
+[markup.goldmark.renderer]
+  unsafe = true
+
+# allow shortcodes
+[security]
+  enableInlineShortcodes = true
+
+# output format
+[outputs]
+  home = ["HTML", "JSON", "RSS"]
+  section = ["HTML"] #force section only generate HTML not with RSS
+
+[outputFormats]
+[outputFormats.JSON]
+  mediaType = "application/json"
+  baseName = "index"
+  isPlainText = true
+  notAlternative = true
+
+[languages.id]
+label = "Indonesian"
+locale = "id"
+
+[privacy]
+  [privacy.googleAnalytics]
+    disable = false
+    respectDoNotTrack = false
+
+[services]
+  [services.googleAnalytics]
+    id = 'G-VVGW3VPZZG'
