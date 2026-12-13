@@ -2,19 +2,19 @@
 {{ end }}
 
 {{ define "main" }}
-    {{/* Ikon cuaca: kelas warna ditulis utuh agar terdeteksi Tailwind */}}
-    {{ $wIcon := "ri--sun-line" }}
+    {{/* Ikon cuaca: kelas ditulis utuh agar terbaca pemindai Tailwind (jangan dirakit dinamis) */}}
+    {{ $wIcon := "icon-[ri--sun-line]" }}
     {{ $wColor := "text-gray-400" }}
     {{ if eq .Params.weather "Hujan" }}
-        {{ $wIcon = "ri--rainy-line" }}{{ $wColor = "text-blue-500" }}
+        {{ $wIcon = "icon-[ri--rainy-line]" }}{{ $wColor = "text-blue-500" }}
     {{ else if eq .Params.weather "Badai" }}
-        {{ $wIcon = "ri--thunderstorms-line" }}{{ $wColor = "text-purple-500" }}
+        {{ $wIcon = "icon-[ri--thunderstorms-line]" }}{{ $wColor = "text-purple-500" }}
     {{ else if eq .Params.weather "Cerah" }}
-        {{ $wIcon = "ri--sun-line" }}{{ $wColor = "text-amber-500" }}
+        {{ $wIcon = "icon-[ri--sun-line]" }}{{ $wColor = "text-amber-500" }}
     {{ else if eq .Params.weather "Berawan" }}
-        {{ $wIcon = "ri--cloudy-line" }}{{ $wColor = "text-gray-400" }}
+        {{ $wIcon = "icon-[ri--cloudy-line]" }}{{ $wColor = "text-gray-400" }}
     {{ else if eq .Params.weather "Mendung" }}
-        {{ $wIcon = "ri--cloudy-line" }}{{ $wColor = "text-gray-500" }}
+        {{ $wIcon = "icon-[ri--cloudy-line]" }}{{ $wColor = "text-gray-500" }}
     {{ end }}
 
     {{ $month := i18n .Date.Month }}
@@ -72,7 +72,7 @@
                         <div class="flex items-center gap-2 flex-shrink-0">
                             {{ with .Params.weather }}
                                 <span class="inline-flex flex-col items-center justify-center w-16 h-16 rounded-full border-2 border-dashed border-stone-300 dark:border-gray-600 text-stone-700 dark:text-stone-400 -rotate-6">
-                                    <span class="icon-[{{ $wIcon }}] w-5 h-5 {{ $wColor }}"></span>
+                                    <span class="{{ $wIcon }} w-5 h-5 {{ $wColor }}"></span>
                                     <span class="text-[8px] font-bold uppercase tracking-wider mt-0.5">{{ . }}</span>
                                 </span>
                             {{ end }}

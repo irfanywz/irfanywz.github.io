@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { FILTER_TABS, buildOptions, groupByMonth, matchesFilters, normalizeJournal } from '../themes/hugo-ywz/assets/js/pages/journal/filters.js';
+import { FILTER_TABS, GROUPS_PER_PAGE, buildOptions, groupByMonth, matchesFilters, normalizeJournal, paginateGroups } from '../themes/hugo-ywz/assets/js/pages/journal/filters.js';
 
 const raw = (over = {}) => ({ title: 'Rapat Besar', year: 2025, month: 'Desember', categories: ['Kerja'], ...over });
 
@@ -39,6 +39,30 @@ test('groupByMonth: tahun tidak ditambahkan bila sudah ada di nama bulan atau sh
     assert.equal(b[0].label, 'November');
 });
 
+test('groupByMonth: grup dan isi diurutkan tanggal terbaru walau data acak', () => {
+    const js = [
+        raw({ day: '03', date: '2025-01-03', month: 'Januari', year: 2025 }),
+        raw({ day: '20', date: '2025-03-20', month: 'Maret', year: 2025 }),
+        raw({ day: '09', date: '2025-03-09', month: 'Maret', year: 2025 }),
+        raw({ day: '31', date: '2024-12-31', month: 'Desember', year: 2024 }),
+    ].map(normalizeJournal);
+
+    const groups = groupByMonth(js, { showYear: true });
+    assert.deepEqual(groups.map(g => g.label), ['Maret 2025', 'Januari 2025', 'Desember 2024']);
+    assert.deepEqual(groups[0].items.map(j => j.day), ['20', '09']);
+    assert.equal(groups[0].latest, '2025-03-20');
+});
+
+test('groupByMonth: entri tanpa tanggal tidak merusak urutan', () => {
+    const js = [
+        raw({ day: '05', date: '2025-05-05', month: 'Mei', year: 2025 }),
+        normalizeJournal({ title: 'Tanpa tanggal', year: 2025, month: 'Mei' }),
+    ];
+    const groups = groupByMonth(js, { showYear: true });
+    assert.equal(groups.length, 1);
+    assert.equal(groups[0].items[0].day, '05');
+});
+
 test('matchesFilters: tiap filter opsional, query dicocokkan ke judul lowercase', () => {
     const j = normalizeJournal(raw());
     assert.equal(matchesFilters(j, { year: '', category: '', query: '' }), true);
@@ -46,4 +70,14 @@ test('matchesFilters: tiap filter opsional, query dicocokkan ke judul lowercase'
     assert.equal(matchesFilters(j, { year: '2024', category: '', query: '' }), false);
     assert.equal(matchesFilters(j, { year: '', category: 'Liburan', query: '' }), false);
     assert.equal(matchesFilters(j, { year: '', category: '', query: 'xyz' }), false);
+});
+
+test('paginateGroups: memotong daftar tanpa mengubah daftar asli', () => {
+    const groups = ['a', 'b', 'c', 'd', 'e'];
+    const page = paginateGroups(groups, 2);
+    assert.deepEqual(page, ['a', 'b']);
+    assert.equal(groups.length, 5);
+    assert.deepEqual(paginateGroups(groups, GROUPS_PER_PAGE), groups);
+    assert.deepEqual(paginateGroups(groups, 0), []);
+    assert.deepEqual(paginateGroups(groups, -3), []);
 });

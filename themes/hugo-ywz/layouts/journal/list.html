@@ -119,13 +119,6 @@
             <!-- ==================== Content ==================== -->
             <div class="flex-grow w-full min-w-0 space-y-6">
 
-                <!-- Tools (music, quotes, vocabulary) -->
-                <div class="flex items-center justify-end gap-2">
-                    {{ partial "components/music-player.html" . }}
-                    {{ partial "components/quote-app.html" . }}
-                    {{ partial "components/kosakata-app.html" . }}
-                </div>
-
                 <!-- Active filter summary -->
                 <template x-if="hasActiveFilters">
                     <div class="flex items-center justify-between text-xs text-gray-500 dark:text-gray-400 bg-gray-50 dark:bg-gray-800/40 px-4 py-2.5 rounded-xl border border-gray-200/60 dark:border-gray-700/60">
@@ -161,9 +154,17 @@
                     </div>
                 </template>
 
-                <!-- Journals grouped by month -->
+                <!-- Result count -->
+                <template x-if="!loadFailed && resultCount > 0">
+                    <p class="text-xs text-gray-500 dark:text-gray-400 flex items-center gap-1.5">
+                        <span class="icon-[ri--file-list-3-line] w-4 h-4 text-gray-400 flex-shrink-0"></span>
+                        <span><strong class="text-gray-900 dark:text-white" x-text="resultCount"></strong> catatan<span x-show="hasActiveFilters"> setelah filter</span></span>
+                    </p>
+                </template>
+
+                <!-- Journals grouped by month (rendered in pages of `groupsPerPage`) -->
                 <div class="flex flex-col gap-6">
-                    <template x-for="group in groups" :key="group.key">
+                    <template x-for="group in visibleGroups" :key="group.key">
                         <div class="bg-gray-50/60 dark:bg-gray-800/30 p-4 sm:p-6 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-2xs">
                             <h3 class="text-xs md:text-sm font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider mb-4 pb-2 border-b border-gray-200/80 dark:border-gray-700/80"
                                 x-text="group.label"></h3>
@@ -196,6 +197,16 @@
                             </div>
                         </div>
                     </template>
+                </div>
+
+                <!-- Load more: only when there are older months left -->
+                <div x-show="hasMoreGroups" class="pt-1 text-center">
+                    <button type="button" @click="loadMore()"
+                            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gray-100 dark:bg-gray-800 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 text-gray-700 dark:text-gray-200 hover:text-indigo-600 dark:hover:text-indigo-400 text-xs sm:text-sm font-semibold transition-colors cursor-pointer">
+                        <span class="icon-[ri--arrow-down-circle-line] w-4 h-4"></span>
+                        <span>Muat bulan sebelumnya</span>
+                        <span class="px-1.5 py-0.5 rounded-md bg-white dark:bg-gray-900 text-[10px] font-bold text-gray-500 dark:text-gray-400" x-text="remainingGroups"></span>
+                    </button>
                 </div>
             </div>
         </div>
@@ -239,7 +250,10 @@
                     <button type="button" @click="select(option)" :aria-pressed="isSelected(option)"
                             :class="optionClass(option)"
                             class="w-full px-3.5 py-2.5 rounded-xl text-xs font-semibold transition flex items-center justify-between gap-3 cursor-pointer">
-                        <span class="truncate" x-text="option.label"></span>
+                        <span class="flex items-center gap-2 min-w-0">
+                            <span :class="option.icon" class="w-4 h-4 flex-shrink-0"></span>
+                            <span class="truncate" x-text="option.label"></span>
+                        </span>
                         <span class="px-2 py-0.5 rounded text-[10px] font-bold flex-shrink-0"
                               :class="badgeClass(option)" x-text="option.count"></span>
                     </button>

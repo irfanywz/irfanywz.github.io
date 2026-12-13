@@ -2,7 +2,7 @@
 // Dibuild lewat layouts/_partials/components/inline-bundle.html; params.dataUrl = URL journal/index.json.
 import * as params from '@params';
 import { fetchJson } from '../../lib/http.js';
-import { FILTER_TABS, buildOptions, groupByMonth, matchesFilters, normalizeJournal } from './filters.js';
+import { FILTER_TABS, GROUPS_PER_PAGE, buildOptions, groupByMonth, matchesFilters, normalizeJournal, paginateGroups } from './filters.js';
 
 const OPTION_CLASS = {
     selected: 'bg-indigo-600 text-white shadow-xs',
@@ -22,6 +22,8 @@ document.addEventListener('alpine:init', () => {
         journals: [],
         options: { year: [], category: [] },
         groups: [],                    // filtered journals, grouped by month
+        visibleGroups: [],             // slice of `groups` actually rendered
+        groupsPerPage: GROUPS_PER_PAGE,
         loading: true,
         loadFailed: false,
 
@@ -97,12 +99,37 @@ document.addEventListener('alpine:init', () => {
             const matches = (journal) => matchesFilters(journal, { year, category, query });
 
             this.groups = groupByMonth(this.journals.filter(matches), { showYear: !year });
+            this.groupsPerPage = GROUPS_PER_PAGE;
+            this.renderGroups();
+        },
+
+        /** Reset the "Muat lagi" window whenever the filter result changes. */
+        renderGroups() {
+            this.visibleGroups = paginateGroups(this.groups, this.groupsPerPage);
+        },
+
+        loadMore() {
+            this.groupsPerPage += GROUPS_PER_PAGE;
+            this.renderGroups();
         },
 
         resetFilters() {
             this.search = '';
             this.filters.year = '';
             this.filters.category = '';
+        },
+
+        /** Number of journals currently shown, used for the count line above the list. */
+        get resultCount() {
+            return this.groups.reduce((total, group) => total + group.items.length, 0);
+        },
+
+        get hasMoreGroups() {
+            return this.visibleGroups.length < this.groups.length;
+        },
+
+        get remainingGroups() {
+            return this.groups.length - this.visibleGroups.length;
         },
 
         get hasActiveFilters() {

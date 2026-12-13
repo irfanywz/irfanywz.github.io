@@ -33,6 +33,7 @@ export function normalizeJournal(raw) {
     return {
         ...raw,
         year: raw.year == null ? '' : String(raw.year),
+        date: typeof raw.date === 'string' ? raw.date : '',
         categories: (raw.categories || [])
             .map(c => String(c).trim())
             .filter(Boolean),
@@ -83,6 +84,9 @@ export function buildOptions(journals) {
 /**
  * Group journals by year + month. Grouping by month name alone would merge
  * e.g. "Januari 2024" and "Januari 2025" into one block when no year is selected.
+ *
+ * Groups and their items are sorted explicitly by date (newest first) so the
+ * result does not depend on the order the data file happens to be in.
  */
 export function groupByMonth(journals, { showYear }) {
     const groups = new Map();
@@ -94,11 +98,20 @@ export function groupByMonth(journals, { showYear }) {
                 key,
                 label: needsYear ? journal.month + ' ' + journal.year : journal.month,
                 items: [],
+                latest: '',
             });
         }
-        groups.get(key).items.push(journal);
+        const group = groups.get(key);
+        group.items.push(journal);
+        if (journal.date > group.latest) group.latest = journal.date;
     }
-    return [...groups.values()];
+
+    return [...groups.values()]
+        .sort((a, b) => b.latest.localeCompare(a.latest))
+        .map(group => ({
+            ...group,
+            items: group.items.sort((a, b) => b.date.localeCompare(a.date)),
+        }));
 }
 
 /** `query` harus sudah lowercase + trim. Nilai kosong berarti "tidak difilter". */
@@ -106,4 +119,12 @@ export function matchesFilters(journal, { year, category, query }) {
     return (!year || journal.year === year) &&
         (!category || journal.categories.includes(category)) &&
         (!query || journal.titleLower.includes(query));
+}
+
+/** Jumlah grup bulan yang ditampilkan sekali muat (lihat tombol "Muat lagi"). */
+export const GROUPS_PER_PAGE = 12;
+
+/** Potong daftar grup untuk tampilan bertahap tanpa mengubah daftar aslinya. */
+export function paginateGroups(groups, limit) {
+    return groups.slice(0, Math.max(0, limit));
 }
