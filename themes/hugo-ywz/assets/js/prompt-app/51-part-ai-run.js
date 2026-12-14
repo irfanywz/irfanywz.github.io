@@ -8,6 +8,7 @@ const aiRunPart = () => ({
     aiStatus: '',
     aiStatusProvider: '', // provider that produced aiStatus ('*' = restored from history, always shown)
     aiFormatChoice: 'auto',
+    aiMenuOpen: false, // menu opsi tampilan hasil (format) di header panel
     aiLoading: false,
     aiOutput: '',
     aiError: '',
@@ -28,6 +29,21 @@ const aiRunPart = () => ({
         return this.aiStatus && fresh ? this.aiStatus : `${this.aiProviderLabel} · ${this.aiModels[0]}`;
     },
 
+    /** Pilihan format tampilan hasil, dipakai menu opsi di header panel. */
+    get aiFormatOptions() {
+        return AI_FORMAT_OPTIONS;
+    },
+
+    /** Label format aktif, ditampilkan pada tombol menu (mis. "Auto"). */
+    get aiFormatLabel() {
+        return AI_FORMAT_OPTIONS.find((o) => o.id === this.aiFormatChoice)?.label || 'Auto';
+    },
+
+    pickFormat(id) {
+        this.aiFormatChoice = id;
+        this.aiMenuOpen = false;
+    },
+
     /** Output as the chosen format: { kind: 'html' | 'cards', html, heading, cards, partial, text (what "Salin Hasil" copies) }. */
     get aiView() {
         const text = this.aiOutput;
@@ -43,13 +59,13 @@ const aiRunPart = () => ({
             // Not card-shaped: show highlighted JSON, but never a repaired fragment of unfinished streaming output.
             if (!json.partial || mode === 'json') {
                 const pretty = JSON.stringify(json.data, null, 2);
-                return { kind: 'html', html: `<pre class="font-mono text-xs leading-relaxed whitespace-pre-wrap break-words">${highlightJson(pretty)}</pre>`, partial: json.partial, text: pretty };
+                return { kind: 'html', html: sanitizeAiHtml(`<pre class="font-mono text-xs leading-relaxed whitespace-pre-wrap break-words">${highlightJson(pretty)}</pre>`), partial: json.partial, text: pretty };
             }
         }
 
         if (mode === 'auto' || mode === 'cards' || mode === 'json') mode = MARKDOWN_HINT.test(text) ? 'markdown' : 'text';
-        if (mode === 'markdown') return { kind: 'html', html: renderMarkdown(text), text };
-        return { kind: 'html', html: `<div class="whitespace-pre-wrap">${escapeHtml(text)}</div>`, text };
+        if (mode === 'markdown') return { kind: 'html', html: sanitizeAiHtml(renderMarkdown(text)), text };
+        return { kind: 'html', html: sanitizeAiHtml(`<div class="whitespace-pre-wrap">${escapeHtml(text)}</div>`), text };
     },
 
     stopAi() { this.aiController?.abort(); },

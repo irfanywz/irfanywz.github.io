@@ -1,94 +1,234 @@
-<!-- A: prompt with database builder -->
+{{/* A: prompt with database builder — dua panel: kiri isian, kanan hasil master prompt. */}}
 <template x-if="activePrompt.has_database">
-    <div class="space-y-4">
-        <div x-show="subModalButtons.length > 0" class="flex items-center justify-between pb-2 border-b border-gray-100 dark:border-gray-800">
-            <span class="text-xs font-bold text-gray-700 dark:text-gray-300">Sub-Prompt Generator:</span>
-            <div class="flex items-center gap-2">
-                <template x-for="btn in subModalButtons" :key="btn.type">
-                    <button @click="openSubModal(btn.type)"
-                            class="text-xs bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700 px-3 py-1.5 rounded-xl transition font-medium cursor-pointer flex items-center gap-1.5">
-                        <span :class="btn.icon"></span>
-                        <span x-text="btn.label"></span>
-                    </button>
-                </template>
-            </div>
+    <div x-ref="dbSplit" class="flex flex-col lg:flex-row flex-1 min-h-0" :style="'--pane-w:' + formPaneWidth + 'px'"
+         :class="paneDragging ? 'select-none cursor-col-resize' : ''">
+
+        {{/* Tab panel (mobile/tablet) */}}
+        <div class="lg:hidden flex flex-shrink-0 border-b border-gray-200 dark:border-gray-800">
+            <button @click="dbPane = 'input'" class="flex-1 py-2.5 text-xs font-bold border-b-2 cursor-pointer"
+                    :class="dbPane === 'input' ? 'border-indigo-600 text-indigo-600 dark:border-indigo-400 dark:text-indigo-400' : 'border-transparent text-gray-500 dark:text-gray-400'">
+                Isian
+            </button>
+            <button @click="dbPane = 'result'" class="flex-1 py-2.5 text-xs font-bold border-b-2 cursor-pointer"
+                    :class="dbPane === 'result' ? 'border-indigo-600 text-indigo-600 dark:border-indigo-400 dark:text-indigo-400' : 'border-transparent text-gray-500 dark:text-gray-400'">
+                Hasil
+            </button>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-[80px_1fr] gap-4 items-center bg-white dark:bg-gray-900 p-3.5 rounded-xl border border-gray-200 dark:border-gray-800">
-            <div class="w-20 h-20 rounded-xl overflow-hidden border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 flex items-center justify-center mx-auto">
-                <template x-if="activePrompt.image">
-                    <img decoding="async" loading="lazy" :src="builderImage" alt="Preview" class="w-full h-full object-cover">
-                </template>
-                <template x-if="!activePrompt.image">
-                    <span class="icon-[ri--image-ai-fill] text-indigo-600 dark:text-indigo-400 text-xl"></span>
-                </template>                                
-            </div>
-            <div class="space-y-1">
-                <div class="flex items-center justify-between">
-                    <label class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Input Deskripsi Target</label>
-                    <div class="flex items-center gap-2">
-                        <button @click="pasteClipboard()" class="text-[11px] text-gray-600 dark:text-gray-300 hover:text-indigo-600 dark:hover:text-indigo-400 font-semibold flex items-center gap-1 cursor-pointer bg-gray-100 dark:bg-gray-800 px-2 py-0.5 rounded-lg transition">
-                            <span class="icon-[ri--clipboard-line]"></span> Paste
-                        </button>
-                        <button x-show="hasDatabase" @click="showDbPicker = true" class="text-[11px] text-indigo-600 dark:text-indigo-400 hover:underline font-semibold flex items-center gap-1 cursor-pointer">
-                            <span class="icon-[ri--list-settings-line]"></span> Pilih dari Database
-                        </button>
-                    </div>
-                </div>
-                <input type="text" x-model="builderInput" placeholder="Masukkan deskripsi..." @focus="$el.select()"
-                       class="w-full bg-gray-50 dark:bg-gray-950 border border-gray-300 dark:border-gray-700 rounded-xl px-3 py-2 text-xs text-gray-800 dark:text-gray-200 focus:outline-none focus:border-indigo-500">
-                <!-- Indicator: item chosen from the database -->
-                <template x-if="selectedItem">
-                    <div class="flex items-center gap-1.5 pt-1 text-[11px] min-w-0">
-                        <span class="icon-[ri--checkbox-circle-fill] text-emerald-500 shrink-0"></span>
-                        <span class="text-gray-500 dark:text-gray-400 shrink-0">Dipilih dari database:</span>
-                        <span class="font-semibold text-gray-800 dark:text-gray-200 truncate" :title="selectedItem.title" x-text="selectedItem.title"></span>
-                        <span x-show="dbItemEdited" style="display: none;" class="shrink-0 px-1.5 py-0.5 rounded-md bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 text-[10px] font-semibold">diedit</span>
-                        <button @click="clearDbItem()" title="Lepas pilihan database (teks tetap)" class="ml-auto shrink-0 text-gray-400 hover:text-red-500 cursor-pointer">
-                            <span class="icon-[ri--close-circle-fill] text-sm"></span>
-                        </button>
-                    </div>
-                </template>
-            </div>
-        </div>
+        {{/* Panel kiri: pilih dari database, deskripsi, kustomisasi */}}
+        <div class="flex-1 min-h-0 flex-col bg-gray-50/60 dark:bg-gray-950/40 lg:flex-none lg:w-[var(--pane-w)] lg:min-w-[280px] lg:max-w-[70%]"
+             :class="dbPane === 'input' ? 'flex' : 'hidden lg:flex'">
 
-        <!-- Dynamic form: one input per [VAR] found in the description -->
-        <template x-if="builderParams.length > 0">
-            <div class="p-3.5 bg-indigo-50/50 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900/50 rounded-xl space-y-2.5">
-                <div class="flex items-center justify-between text-xs font-bold text-indigo-600 dark:text-indigo-400">
-                    <span class="flex items-center gap-1.5">
-                        <span class="icon-[ri--input-field]"></span>
-                        <span>Kustomisasi Deskripsi</span>
-                    </span>
-                    <span class="text-[10px] font-semibold" x-text="builderFilledCount + '/' + builderParams.length + ' terisi'"></span>
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    <template x-for="param in builderParams" :key="param">
-                        <div>
-                            <label class="block text-[10px] font-bold text-gray-600 dark:text-gray-400 uppercase tracking-wider mb-1" x-text="param"></label>
-                            <input type="text" x-model="builderValues[param]" :placeholder="'Masukkan ' + param + '...'"
-                                   class="w-full px-3 py-1.5 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg text-xs text-gray-900 dark:text-white focus:ring-2 focus:ring-indigo-500 outline-none transition">
+            <div class="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 space-y-3">
+
+                {{/* Tombol generator sub-prompt */}}
+                <template x-if="subModalButtons.length > 0">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500 mr-auto">Generator</span>
+                        <template x-for="btn in subModalButtons" :key="btn.type">
+                            <button @click="openSubModal(btn.type)"
+                                    class="px-2.5 py-1 rounded-lg bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300 hover:text-indigo-600 dark:hover:text-indigo-400 hover:border-indigo-300 dark:hover:border-indigo-700 text-[11px] font-semibold transition cursor-pointer flex items-center gap-1">
+                                <span :class="btn.icon" class="text-sm"></span>
+                                <span x-text="btn.label"></span>
+                            </button>
+                        </template>
+                    </div>
+                </template>
+
+                {{/* Pratinjau + deskripsi */}}
+                <div class="rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 overflow-hidden">
+                    <div class="h-28 bg-gray-100 dark:bg-gray-800 flex items-center justify-center overflow-hidden">
+                        <template x-if="builderImage">
+                            <img decoding="async" loading="lazy" :src="builderImage" alt="" class="w-full h-full object-cover">
+                        </template>
+                        <template x-if="!builderImage">
+                            <span class="icon-[ri--image-ai-fill] text-indigo-500 dark:text-indigo-400 text-2xl"></span>
+                        </template>
+                    </div>
+
+                    <div class="p-3 space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <label for="db-builder-input" class="text-[10px] font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500">Deskripsi target</label>
+                            <div class="flex items-center gap-1.5 flex-shrink-0">
+                                <button @click="pasteClipboard()"
+                                        class="px-2 py-1 rounded-lg bg-gray-100 dark:bg-gray-800 text-[11px] font-semibold text-gray-600 dark:text-gray-300 hover:text-indigo-600 dark:hover:text-indigo-400 transition cursor-pointer flex items-center gap-1">
+                                    <span class="icon-[ri--clipboard-line]"></span>
+                                    <span>Tempel</span>
+                                </button>
+                            </div>
                         </div>
-                    </template>
+
+                        <textarea id="db-builder-input" x-model="builderInput" rows="3" placeholder="Masukkan deskripsi target..."
+                                  class="w-full bg-gray-50 dark:bg-gray-950 border border-gray-200 dark:border-gray-700 rounded-xl px-3 py-2 text-xs text-gray-900 dark:text-white leading-relaxed placeholder:text-gray-400 focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none transition resize-y"></textarea>
+
+                        {{/* Penanda item yang dipilih dari database */}}
+                        <template x-if="selectedItem">
+                            <div class="flex items-center gap-1.5 rounded-lg border border-emerald-200/70 dark:border-emerald-900/50 bg-emerald-50/60 dark:bg-emerald-950/20 px-2 py-1.5 text-[11px] min-w-0">
+                                <span class="icon-[ri--checkbox-circle-fill] text-emerald-500 flex-shrink-0"></span>
+                                <span class="font-semibold text-emerald-800 dark:text-emerald-300 truncate" :title="selectedItem.title" x-text="selectedItem.title"></span>
+                                <span x-show="dbItemEdited" x-cloak class="flex-shrink-0 px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-950/50 text-amber-700 dark:text-amber-400 text-[10px] font-bold">diedit</span>
+                                <button @click="clearDbItem()" title="Lepas pilihan database (teks tetap)" aria-label="Lepas pilihan database"
+                                        class="ml-auto flex-shrink-0 text-gray-400 hover:text-rose-500 cursor-pointer">
+                                    <span class="icon-[ri--close-circle-fill] text-sm"></span>
+                                </button>
+                            </div>
+                        </template>
+                    </div>
                 </div>
+
+                {{/* Database: daftar item langsung di panel, tanpa modal terpisah */}}
+                <template x-if="hasDatabase">
+                    <div class="rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 overflow-hidden">
+                        <div class="p-3 space-y-2 border-b border-gray-100 dark:border-gray-800">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500">Pilih dari database</span>
+                                <span class="text-[10px] font-semibold text-gray-400 tabular-nums" x-text="flattenedDatabase.length + ' item'"></span>
+                            </div>
+
+                            <div class="relative">
+                                <span class="icon-[ri--search-line] absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none"></span>
+                                <input type="search" x-model="dbSearchQuery" placeholder="Cari item..." aria-label="Cari item database"
+                                       class="w-full pl-8 pr-7 py-1.5 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-[11px] text-gray-900 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none transition">
+                                <button x-show="dbSearchQuery" x-cloak @click="dbSearchQuery = ''" aria-label="Bersihkan pencarian"
+                                        class="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 cursor-pointer">
+                                    <span class="icon-[ri--close-circle-fill] text-xs"></span>
+                                </button>
+                            </div>
+
+                            <div class="flex items-center gap-1 overflow-x-auto pb-0.5">
+                                <template x-for="cat in dbCategories" :key="cat">
+                                    <button @click="selectedDbCategory = cat"
+                                            :aria-pressed="selectedDbCategory === cat"
+                                            class="px-2 py-1 rounded-md text-[10px] font-semibold whitespace-nowrap border transition cursor-pointer capitalize flex-shrink-0"
+                                            :class="selectedDbCategory === cat ? 'bg-indigo-600 border-indigo-600 text-white' : 'bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300 hover:border-indigo-400 dark:hover:border-indigo-500'"
+                                            x-text="cat === 'all' ? 'Semua' : cat"></button>
+                                </template>
+                            </div>
+                        </div>
+
+                        <div class="max-h-64 overflow-y-auto overscroll-contain p-2">
+                            <div class="grid grid-cols-2 gap-2">
+                                <template x-for="(item, index) in flattenedDatabase" :key="index + '-' + (item.title || 'item')">
+                                    <button type="button" @click="selectDbItem(item)"
+                                            class="group relative flex flex-col rounded-lg border overflow-hidden text-left transition cursor-pointer"
+                                            :class="isSelectedDbItem(item) ? 'border-indigo-500 ring-2 ring-indigo-500/30 bg-indigo-50 dark:bg-indigo-950/40' : 'border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/50 hover:border-indigo-400 dark:hover:border-indigo-500'">
+                                        <span x-show="isSelectedDbItem(item)" x-cloak
+                                              class="absolute top-1 right-1 z-10 grid place-items-center w-4 h-4 rounded-full bg-indigo-600 text-white">
+                                            <span class="icon-[ri--check-line] w-2.5 h-2.5"></span>
+                                        </span>
+                                        <span class="block aspect-[4/3] bg-gray-100 dark:bg-gray-800 overflow-hidden">
+                                            <template x-if="item.image">
+                                                <img decoding="async" loading="lazy" :src="item.image" :alt="item.title || ''"
+                                                     class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                                            </template>
+                                            <template x-if="!item.image">
+                                                <span class="w-full h-full flex items-center justify-center text-gray-300 dark:text-gray-600">
+                                                    <span class="icon-[ri--image-line] text-lg"></span>
+                                                </span>
+                                            </template>
+                                        </span>
+                                        <span class="block px-2 py-1.5 min-w-0">
+                                            <span class="block text-[11px] font-bold text-gray-900 dark:text-white truncate" x-text="item.title"></span>
+                                        </span>
+                                    </button>
+                                </template>
+                            </div>
+
+                            <template x-if="flattenedDatabase.length === 0">
+                                <div class="text-center py-6">
+                                    <span class="icon-[ri--search-eye-line] w-6 h-6 mx-auto mb-1.5 block text-gray-300 dark:text-gray-600"></span>
+                                    <p class="text-[11px] font-semibold text-gray-600 dark:text-gray-400">Tidak ada item yang cocok</p>
+                                    <button x-show="dbSearchQuery || selectedDbCategory !== 'all'" x-cloak
+                                            @click="dbSearchQuery = ''; selectedDbCategory = 'all'"
+                                            class="mt-2 text-[10px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer">
+                                        Reset filter
+                                    </button>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+                </template>
+
+                {{/* Kustomisasi [VAR] dari deskripsi */}}
+                <template x-if="builderParams.length > 0">
+                    <div class="p-3 rounded-xl bg-indigo-50/60 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900/50 space-y-2">
+                        <div class="flex items-center justify-between text-[11px] font-bold text-indigo-600 dark:text-indigo-400">
+                            <span class="flex items-center gap-1.5">
+                                <span class="icon-[ri--input-field]"></span>
+                                <span>Kustomisasi deskripsi</span>
+                            </span>
+                            <span class="tabular-nums" x-text="builderFilledCount + '/' + builderParams.length + ' terisi'"></span>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <template x-for="param in builderParams" :key="param">
+                                <label class="block min-w-0">
+                                    <span class="block text-[10px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1 truncate" x-text="param"></span>
+                                    <input type="text" x-model="builderValues[param]" :placeholder="'Masukkan ' + param + '...'"
+                                           class="w-full px-2.5 py-1.5 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg text-xs text-gray-900 dark:text-white focus:ring-2 focus:ring-indigo-500 outline-none transition">
+                                </label>
+                            </template>
+                        </div>
+                    </div>
+                </template>
             </div>
-        </template>
 
-        <div class="bg-gray-50 dark:bg-gray-950 p-4 rounded-xl border border-gray-200 dark:border-gray-800 text-xs font-mono text-gray-800 dark:text-gray-200 leading-relaxed max-h-52 overflow-y-auto shadow-inner whitespace-pre-wrap select-all"
-             x-html="dbPromptRendered"></div>
+            {{/* Footer kiri: tombol pindah ke hasil (mobile) */}}
+            <div class="lg:hidden flex-shrink-0 border-t border-gray-200 dark:border-gray-800 p-3">
+                <button @click="dbPane = 'result'"
+                        class="w-full px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold flex items-center justify-center gap-2 transition cursor-pointer">
+                    <span class="icon-[ri--arrow-right-line]"></span>
+                    <span>Lihat hasil prompt</span>
+                </button>
+            </div>
+        </div>
 
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-end gap-2">
-            <p class="text-[11px] text-gray-500 dark:text-gray-400 sm:mr-auto" title="Perkiraan kasar (±4 karakter per token). Jumlah sebenarnya tergantung model." x-text="formatStats(dbPromptRaw)"></p>
-            <button @click="showBatchModal = true"
-                    class="w-full sm:w-auto px-4 py-2.5 bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 text-xs font-bold rounded-xl transition flex items-center justify-center gap-2 cursor-pointer">
-                <span class="icon-[ri--stack-line] w-3.5 h-3.5"></span>
-                <span>Batch</span>
-            </button>
-            <button @click="copy(dbPromptRaw, 'copiedMaster')"
-                    class="w-full sm:w-auto px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold rounded-xl transition-all shadow-xs flex items-center justify-center gap-2 cursor-pointer">
-                <span :class="copiedMaster ? 'icon-[ri--check-line]' : 'icon-[ri--file-copy-line]'" class="w-3.5 h-3.5"></span>
-                <span x-text="copiedMaster ? 'Master Prompt Berhasil Disalin!' : 'Salin Master Prompt'"></span>
-            </button>
+        {{/* Divider yang bisa digeser (desktop) */}}
+        <div class="hidden lg:flex flex-none w-2 -mx-px cursor-col-resize justify-center touch-none group focus:outline-none"
+             role="separator" aria-orientation="vertical" aria-label="Ubah lebar panel isian (tarik, atau pakai tombol panah kiri dan kanan)" tabindex="0"
+             title="Tarik untuk mengubah lebar. Klik dua kali untuk reset." :aria-valuenow="formPaneWidth" aria-valuemin="280" aria-valuemax="720"
+             @pointerdown.prevent="startPaneResize($event)" @pointermove="movePaneResize($event)" @pointerup="endPaneResize($event)"
+             @pointercancel="endPaneResize($event)" @lostpointercapture="endPaneResize($event)" @dblclick="resetPaneWidth()"
+             @keydown.arrow-left.prevent="resizePaneBy(-24)" @keydown.arrow-right.prevent="resizePaneBy(24)" @keydown.home.prevent="resetPaneWidth()">
+            <div class="transition-colors"
+                 :class="paneDragging ? 'w-0.5 bg-indigo-500' : 'w-px bg-gray-200 dark:bg-gray-800 group-hover:bg-indigo-400 group-focus-visible:bg-indigo-500'"></div>
+        </div>
+
+        {{/* Panel kanan: hasil master prompt */}}
+        <div class="flex-1 min-w-0 min-h-0 flex-col bg-white dark:bg-gray-900"
+             :class="dbPane === 'result' ? 'flex' : 'hidden lg:flex'">
+
+            <div class="flex items-center justify-between gap-2 px-4 h-11 border-b border-gray-200 dark:border-gray-800 flex-shrink-0">
+                <div class="flex items-center gap-1.5 min-w-0">
+                    <span class="icon-[ri--file-text-line] text-indigo-600 dark:text-indigo-400"></span>
+                    <span class="text-xs font-bold text-gray-800 dark:text-gray-200 truncate">Master Prompt</span>
+                </div>
+                <span class="flex items-center gap-1 px-2 py-0.5 rounded-lg bg-gray-100 dark:bg-gray-800 text-[10px] font-semibold text-gray-500 dark:text-gray-400 tabular-nums flex-shrink-0">
+                    <span class="icon-[ri--input-field]"></span>
+                    <span x-text="builderParams.length + ' parameter'"></span>
+                </span>
+            </div>
+
+            <div class="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4">
+                <div class="rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-950 p-3.5 text-xs font-mono text-gray-800 dark:text-gray-200 leading-relaxed shadow-inner whitespace-pre-wrap break-words select-all"
+                     x-html="dbPromptRendered"></div>
+            </div>
+
+            <div class="flex-shrink-0 border-t border-gray-200 dark:border-gray-800 p-3 space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                    <p class="text-[11px] text-gray-500 dark:text-gray-400" title="Perkiraan kasar (±4 karakter per token). Jumlah sebenarnya tergantung model." x-text="formatStats(dbPromptRaw)"></p>
+                    <button @click="showBatchModal = true"
+                            class="px-2.5 py-1 rounded-lg bg-gray-100 dark:bg-gray-800 text-[11px] font-bold text-gray-700 dark:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-700 transition cursor-pointer flex items-center gap-1 flex-shrink-0">
+                        <span class="icon-[ri--stack-line]"></span>
+                        <span>Batch</span>
+                    </button>
+                </div>
+                <button @click="copy(dbPromptRaw, 'copiedMaster')"
+                        class="w-full px-5 py-3 text-white text-xs font-bold rounded-xl transition-all shadow-xs flex items-center justify-center gap-2 cursor-pointer"
+                        :class="copiedMaster ? 'bg-emerald-600 hover:bg-emerald-500' : 'bg-indigo-600 hover:bg-indigo-500'">
+                    <span :class="copiedMaster ? 'icon-[ri--check-line]' : 'icon-[ri--file-copy-line]'" class="w-4 h-4"></span>
+                    <span x-text="copiedMaster ? 'Master prompt tersalin' : 'Salin master prompt'"></span>
+                </button>
+            </div>
         </div>
     </div>
 </template>

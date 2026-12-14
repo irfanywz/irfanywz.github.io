@@ -1,11 +1,10 @@
 // Music player di halaman jurnal (Alpine component "musicPlayerApp").
 // Dibuild lewat layouts/_partials/components/inline-bundle.html; params.playlistUrl = URL playlist-music/index.json.
 import * as params from '@params';
-import { nextIndex, prevIndex } from '../../lib/cycle.js';
 import { fetchJson } from '../../lib/http.js';
 import {
-    LOOP, filterTracks, flattenCategories, formatTime, indexAfterReorder,
-    loopIconClass, shuffled, volumeIconClass,
+    LOOP, filterByCategory, filterTracks, flattenCategories, formatTime, indexAfterReorder,
+    loopIconClass, shuffled, stepTrackId, uniqueCategories, volumeIconClass,
 } from './playlist.js';
 import { readSettings, writeSettings } from './settings.js';
 import { ensureYouTubeApi } from './youtube.js';
@@ -26,6 +25,7 @@ const SETTING_DEFAULTS = Object.freeze({
     isMuted: false,
     loopMode: LOOP.OFF,
     isShuffled: false,
+    lastTrackId: '',
 });
 
 document.addEventListener('alpine:init', () => {
@@ -35,7 +35,10 @@ document.addEventListener('alpine:init', () => {
         // --- UI state ---
         musicModalOpen: false,
         musicSearch: '',
+        musicCategory: '',
         isLoadingAPI: false,
+        apiError: '',
+        playlistFailed: false,
 
         // --- Playlist state ---
         originalPlaylist: [],   // canonical order
@@ -48,6 +51,7 @@ document.addEventListener('alpine:init', () => {
         isMuted: false,
         loopMode: LOOP.OFF,
         isShuffled: false,
+        lastTrackId: '',
 
         // --- Playback state ---
         player: null,
@@ -66,7 +70,7 @@ document.addEventListener('alpine:init', () => {
         async init() {
             this.loadSettings();
             await this.loadPlaylist();
-            if (this.isShuffled) this.playlist = shuffled(this.originalPlaylist);
+            this.restoreLastTrack();
         },
 
         destroy() {
@@ -78,10 +82,21 @@ document.addEventListener('alpine:init', () => {
             try {
                 const data = await fetchJson(CONFIG.playlistUrl);
                 this.originalPlaylist = flattenCategories(data?.categories || []);
-                this.playlist = [...this.originalPlaylist];
+                this.playlist = this.isShuffled
+                    ? shuffled(this.originalPlaylist)
+                    : [...this.originalPlaylist];
+                this.playlistFailed = this.playlist.length === 0;
             } catch (e) {
                 console.error('Gagal memuat playlist:', e);
+                this.playlistFailed = true;
             }
+        },
+
+        /** Pilih lagu terakhir yang diputar, tapi jangan langsung berbunyi. */
+        restoreLastTrack() {
+            if (!this.lastTrackId) return;
+            const index = this.playlist.findIndex(t => t.youtubeId === this.lastTrackId);
+            if (index !== -1) this.currentTrackIndex = index;
         },
 
         // ==============================================================
@@ -95,8 +110,13 @@ document.addEventListener('alpine:init', () => {
             return this.playlist[this.currentTrackIndex] || {};
         },
 
+        get categories() {
+            return uniqueCategories(this.originalPlaylist);
+        },
+
+        /** Daftar tampil: kategori dulu, lalu pencarian. */
         get filteredPlaylist() {
-            return filterTracks(this.playlist, this.musicSearch);
+            return filterTracks(filterByCategory(this.playlist, this.musicCategory), this.musicSearch);
         },
 
         get volumeIconClass() {
@@ -105,6 +125,16 @@ document.addEventListener('alpine:init', () => {
 
         get loopIconClass() {
             return loopIconClass(this.loopMode);
+        },
+
+        get loopLabel() {
+            return this.loopMode === LOOP.ONE ? 'Ulangi satu lagu'
+                : this.loopMode === LOOP.ALL ? 'Ulangi semua' : 'Ulangi mati';
+        },
+
+        /** 1-based position of the current track, e.g. "3 / 13". */
+        get trackPosition() {
+            return this.playlist.length ? `${this.currentTrackIndex + 1} / ${this.playlist.length}` : '0 / 0';
         },
 
         isCurrent(track) {
@@ -121,7 +151,24 @@ document.addEventListener('alpine:init', () => {
                 scriptId: CONFIG.youtubeScriptId,
                 src: CONFIG.youtubeApiSrc,
                 onReady: () => this.setupPlayer(),
+                onError: (error) => this.onApiError(error),
             });
+        },
+
+        onApiError(error) {
+            console.warn('YouTube API gagal dimuat:', error);
+            this.isLoadingAPI = false;
+            this.autoPlayOnReady = false;
+            this.apiError = 'Pemutar YouTube tidak bisa dimuat. Periksa koneksi atau pemblokir iklan, lalu coba lagi.';
+        },
+
+        retryApi() {
+            this.apiError = '';
+            if (this.hasTracks) {
+                this.autoPlayOnReady = true;
+                this.isLoadingAPI = true;
+                this.initYoutube();
+            }
         },
 
         setupPlayer() {
@@ -164,12 +211,14 @@ document.addEventListener('alpine:init', () => {
         },
 
         onTrackEnded() {
-            const isLastTrack = this.currentTrackIndex >= this.playlist.length - 1;
+            const list = this.filteredPlaylist;
+            const positionInView = list.findIndex(t => t.youtubeId === this.currentTrack.youtubeId);
+            const isLastInView = positionInView === -1 || positionInView >= list.length - 1;
 
             if (this.loopMode === LOOP.ONE) {
                 this.player.seekTo(0);
                 this.player.playVideo();
-            } else if (this.loopMode === LOOP.ALL || !isLastTrack) {
+            } else if (this.loopMode === LOOP.ALL || !isLastInView) {
                 this.nextTrack();
             }
         },
@@ -188,6 +237,7 @@ document.addEventListener('alpine:init', () => {
         ensurePlayer() {
             if (this.playerReady) return true;
             if (!this.hasTracks) return false;
+            if (this.apiError) return false;
 
             this.autoPlayOnReady = true;
             this.isLoadingAPI = true;
@@ -214,7 +264,12 @@ document.addEventListener('alpine:init', () => {
         },
 
         selectTrack(index) {
+            const track = this.playlist[index];
+            if (!track) return;
+
             this.currentTrackIndex = index;
+            this.lastTrackId = track.youtubeId;
+            this.saveSettings();
             this.resetProgress();
             if (this.ensurePlayer()) this.loadCurrentTrack();
         },
@@ -225,14 +280,24 @@ document.addEventListener('alpine:init', () => {
             else this.player.playVideo();
         },
 
+        /**
+         * Next/prev mengikuti daftar yang sedang dilihat (hasil kategori + pencarian),
+         * jadi "berikutnya" tidak memutar lagu yang tidak ada di daftar.
+         */
+        stepTrack(step) {
+            const list = this.filteredPlaylist;
+            const nextId = stepTrackId(list, this.currentTrack.youtubeId, step);
+            if (nextId) this.playTrackById(nextId);
+        },
+
         nextTrack() {
             if (!this.hasTracks) return;
-            this.selectTrack(nextIndex(this.currentTrackIndex, this.playlist.length));
+            this.stepTrack(1);
         },
 
         prevTrack() {
             if (!this.hasTracks) return;
-            this.selectTrack(prevIndex(this.currentTrackIndex, this.playlist.length));
+            this.stepTrack(-1);
         },
 
         toggleLoop() {
@@ -241,14 +306,15 @@ document.addEventListener('alpine:init', () => {
         },
 
         toggleShuffle() {
+            const currentId = this.currentTrack.youtubeId;
             this.isShuffled = !this.isShuffled;
 
-            const currentId = this.currentTrack.youtubeId;
-            this.playlist = this.isShuffled ? shuffled(this.originalPlaylist) : [...this.originalPlaylist];
+            this.playlist = this.isShuffled
+                ? shuffled(this.originalPlaylist)
+                : [...this.originalPlaylist];
 
             // Keep pointing at the same song after reordering.
             this.currentTrackIndex = indexAfterReorder(this.playlist, currentId);
-
             this.saveSettings();
         },
 
@@ -289,7 +355,7 @@ document.addEventListener('alpine:init', () => {
                 if (typeof this.player?.getCurrentTime !== 'function') return;
                 this.currentTime = this.player.getCurrentTime();
                 this.duration = this.player.getDuration();
-                this.progress = (this.currentTime / this.duration) * 100 || 0;
+                this.progress = this.duration ? (this.currentTime / this.duration) * 100 : 0;
             }, CONFIG.progressIntervalMs);
         },
 
@@ -308,11 +374,11 @@ document.addEventListener('alpine:init', () => {
             if (!this.playerReady || !this.duration) return;
             const bar = event.currentTarget;
             const ratio = (event.clientX - bar.getBoundingClientRect().left) / bar.offsetWidth;
-            const newTime = ratio * this.duration;
+            const newTime = Math.min(this.duration, Math.max(0, ratio * this.duration));
 
             this.player.seekTo(newTime, true);
             this.currentTime = newTime;
-            this.progress = ratio * 100;
+            this.progress = this.duration ? (newTime / this.duration) * 100 : 0;
         },
 
         // ==============================================================
@@ -321,6 +387,7 @@ document.addEventListener('alpine:init', () => {
         loadSettings() {
             const saved = readSettings(CONFIG.storageKey, SETTING_DEFAULTS);
             if (saved) Object.assign(this, saved);
+            this.previousVolume = this.volume > 0 ? this.volume : CONFIG.defaultVolume;
         },
 
         saveSettings() {
@@ -329,6 +396,7 @@ document.addEventListener('alpine:init', () => {
                 isMuted: this.isMuted,
                 loopMode: this.loopMode,
                 isShuffled: this.isShuffled,
+                lastTrackId: this.lastTrackId,
             });
         },
     }));

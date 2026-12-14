@@ -1,56 +1,76 @@
 <!-- Modal: resource -->
-<div x-show="resourceModalOpen" class="fixed inset-0 z-50 overflow-y-auto px-4 py-6 sm:p-0 flex items-center justify-center" style="display: none;">
-    <div @click="resourceModalOpen = false" class="fixed inset-0 bg-black/60 backdrop-blur-xs"></div>
+<template x-teleport="body">
+<div x-show="resourceModalOpen" x-cloak @click.self="resourceModalOpen = false"
+     class="fixed inset-0 z-[90] flex items-end sm:items-center justify-center sm:p-6"
+     role="dialog" aria-modal="true" aria-label="Resource">
+    <div @click="resourceModalOpen = false" class="absolute inset-0 bg-black/60 backdrop-blur-sm"></div>
 
-    <div class="relative w-full max-w-lg bg-white dark:bg-gray-900 rounded-2xl shadow-2xl p-5 sm:p-6 z-10 border border-gray-200 dark:border-gray-800 my-auto space-y-4">
+    <div class="relative w-full sm:max-w-lg bg-white dark:bg-gray-900 shadow-2xl ring-1 ring-black/5 dark:ring-white/10 rounded-t-3xl sm:rounded-2xl flex flex-col overflow-hidden max-h-[90dvh] sm:max-h-[85dvh]">
 
-        <div class="flex items-center justify-between pb-3 border-b border-gray-100 dark:border-gray-800">
-            <div class="flex items-center gap-2">
-                <div class="w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950/50 flex items-center justify-center text-indigo-600 dark:text-indigo-400">
-                    <span class="icon-[ri--folder-shared-line] text-base"></span>
-                </div>
-                <div>
-                    <h3 class="text-sm font-bold text-gray-900 dark:text-white" x-text="resourceScope === 'prompt' ? 'Resource prompt ini' : 'Resource'">Resource</h3>
-                    <p class="text-[11px] text-gray-500 dark:text-gray-400" x-text="resourceScope === 'prompt' ? 'Khusus untuk prompt ini.' : 'Kumpulan Resource untuk kebutuhan Prompt'">Kumpulan Resource untuk kebutuhan Prompt</p>
+        {{/* Handle bottom sheet (mobile) */}}
+        <div class="sm:hidden w-full flex justify-center pt-2.5 pb-1 flex-shrink-0">
+            <div class="w-11 h-1.5 rounded-full bg-gray-300 dark:bg-gray-700"></div>
+        </div>
+
+        {{/* Header */}}
+        <div class="flex items-center justify-between gap-3 px-4 sm:px-5 py-3 sm:py-4 border-b border-gray-100 dark:border-gray-800 flex-shrink-0">
+            <div class="flex items-center gap-3 min-w-0">
+                <span class="grid place-items-center w-9 h-9 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex-shrink-0">
+                    <span class="icon-[ri--folder-shared-line] w-5 h-5"></span>
+                </span>
+                <div class="min-w-0">
+                    <h3 class="text-sm font-bold text-gray-900 dark:text-white leading-tight"
+                        x-text="resourceScope === 'prompt' ? 'Resource prompt ini' : 'Resource'"></h3>
+                    <p class="text-[11px] text-gray-500 dark:text-gray-400"
+                       x-text="resourceScope === 'prompt' ? 'Khusus untuk prompt ini.' : 'Kumpulan resource untuk kebutuhan prompt'"></p>
                 </div>
             </div>
-            <button @click="resourceModalOpen = false" class="text-gray-400 hover:text-gray-600 p-1.5 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 transition cursor-pointer">
-                <span class="icon-[ri--close-line] w-4 h-4"></span>
+            <button @click="resourceModalOpen = false" aria-label="Tutup"
+                    class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 transition cursor-pointer flex-shrink-0">
+                <span class="icon-[ri--close-line] w-5 h-5"></span>
             </button>
         </div>
 
-        <div class="space-y-2.5 max-h-[60vh] overflow-y-auto pr-1">
+        {{/* Daftar resource */}}
+        <div class="flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 sm:px-5 py-4 space-y-2">
             <template x-for="res in shownResources" :key="res.url">
                 <a target="_blank" rel="noopener noreferrer" :href="res.url"
-                   class="group flex items-center justify-between p-3.5 rounded-xl border border-gray-200 dark:border-gray-800 hover:border-indigo-500 dark:hover:border-indigo-500 bg-gray-50 dark:bg-gray-900/50 hover:bg-white dark:hover:bg-gray-900 transition-all shadow-xs">
-                    <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-lg bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-100 dark:border-indigo-900/50 flex items-center justify-center text-indigo-600 dark:text-indigo-400 flex-shrink-0">
+                   class="group flex items-center justify-between gap-3 p-3 rounded-xl border border-gray-200 dark:border-gray-800 hover:border-indigo-400 dark:hover:border-indigo-500 bg-gray-50 dark:bg-gray-950/50 hover:bg-white dark:hover:bg-gray-900 transition-all">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <span class="grid place-items-center w-9 h-9 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-100 dark:border-indigo-900/50 text-indigo-600 dark:text-indigo-400 flex-shrink-0">
                             <span :class="res.icon || 'icon-[ri--link-m]'" class="text-lg"></span>
-                        </div>
-                        <div>
-                            <h4 class="text-xs font-bold text-gray-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors" x-text="res.title"></h4>
-                            <p class="text-[11px] text-gray-500 dark:text-gray-400" x-text="res.description"></p>
+                        </span>
+                        <div class="min-w-0">
+                            <h4 class="text-xs font-bold text-gray-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors truncate" x-text="res.title"></h4>
+                            <p class="text-[11px] text-gray-500 dark:text-gray-400 line-clamp-2" x-text="res.description"></p>
                         </div>
                     </div>
                     <span class="icon-[ri--arrow-right-up-line] text-gray-400 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors text-base flex-shrink-0"></span>
                 </a>
             </template>
 
-            <template x-if="shownResources.length === 0">
-                <p class="text-xs text-gray-400 text-center py-8">Belum ada resource.</p>
-            </template>
+            <div x-show="shownResources.length === 0" x-cloak class="text-center py-12">
+                <span class="icon-[ri--folder-open-line] w-8 h-8 mx-auto mb-2 block text-gray-300 dark:text-gray-600"></span>
+                <p class="text-xs font-semibold text-gray-700 dark:text-gray-300">Belum ada resource</p>
+                <p class="text-[11px] text-gray-400 mt-0.5">Resource akan muncul di sini setelah ditambahkan.</p>
+            </div>
         </div>
 
-        <div class="pt-2 border-t border-gray-100 dark:border-gray-800 flex items-center justify-between gap-3">
-            <div>
-                <button x-show="resourceScope === 'prompt' && resources.length" style="display: none;" @click="resourceScope = 'global'"
-                        class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer" x-text="'Lihat resource umum (' + resources.length + ')'"></button>
-                <button x-show="resourceScope === 'global' && promptResources.length" style="display: none;" @click="resourceScope = 'prompt'"
-                        class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer" x-text="'Resource prompt ini (' + promptResources.length + ')'"></button>
+        {{/* Footer */}}
+        <div class="px-4 sm:px-5 py-3 border-t border-gray-100 dark:border-gray-800 flex items-center justify-between gap-3 flex-shrink-0">
+            <div class="min-w-0">
+                <button x-show="resourceScope === 'prompt' && resources.length" x-cloak @click="resourceScope = 'global'"
+                        class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer text-left"
+                        x-text="'Lihat resource umum (' + resources.length + ')'"></button>
+                <button x-show="resourceScope === 'global' && promptResources.length" x-cloak @click="resourceScope = 'prompt'"
+                        class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer text-left"
+                        x-text="'Resource prompt ini (' + promptResources.length + ')'"></button>
             </div>
-            <button @click="resourceModalOpen = false" class="px-4 py-2 bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 text-xs font-bold rounded-xl transition cursor-pointer">
+            <button @click="resourceModalOpen = false"
+                    class="px-4 py-2 rounded-xl bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-200 text-xs font-bold hover:bg-gray-200 dark:hover:bg-gray-700 transition cursor-pointer flex-shrink-0">
                 Tutup
             </button>
         </div>
     </div>
 </div>
+</template>

@@ -97,8 +97,6 @@
                     <footer class="mt-8">
                         {{ if .Params.series }}
                             {{ partial "posts/single-series-post.html" . }}
-                        {{ else if .Params.series_links }}
-                            {{ partial "posts/single-series-manual.html" . }}
                         {{ else }}
                             {{ partial "posts/sidebar-related-post.html" . }}
                         {{ end }}

@@ -40,6 +40,15 @@ const SUB_MODAL_BUTTONS = [
     { type: 'image', label: 'Referensi Gambar', icon: 'icon-[ri--image-line]' },
 ];
 
+/** Format pilihan tampilan hasil AI (dipakai menu opsi di header panel hasil). */
+const AI_FORMAT_OPTIONS = [
+    { id: 'auto', label: 'Auto' },
+    { id: 'cards', label: 'Kartu' },
+    { id: 'text', label: 'Teks' },
+    { id: 'markdown', label: 'Markdown' },
+    { id: 'json', label: 'JSON' },
+];
+
 /** How the batch results are joined into one copyable block. */
 const BATCH_FORMATS = [
     { id: 'blank', label: 'Dipisah baris kosong', join: (prompts) => prompts.join('\n\n') },

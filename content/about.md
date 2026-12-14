@@ -1,6 +1,6 @@
 ---
 title: "Tentang Penulis"
-description: "apa yang sudah ditakar tidak akan tertukar, apa yang menjadi takdir sudah pasti akan hadir"
+description: "apa yang sudah ditakar tidak akan tertukar, apa yang sudah menjadi takdir pasti akan hadir"
 layout: "about"
 profile_picture: "avatar.avif"
 draft: false

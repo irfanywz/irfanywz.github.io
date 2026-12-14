@@ -41,6 +41,7 @@ const detailPart = () => ({
             promptChoiceDbs: {},
             selectedItem: null,
             builderValues: {},
+            dbPane: 'input', // 'input' | 'result': pane yang tampil di layar kecil
             dynamicInputs: {},
             batchInput: '',
             copiedBatch: false,
@@ -52,7 +53,8 @@ const detailPart = () => ({
             const prompt = await fetchJson(jsonUrl);
             this.promptChoiceDbs = normalizeChoiceDbs(prompt.choice_databases); // before activePrompt: promptFields reads it
             this.activePrompt = prompt;
-            this.splitLayout = this.useAi;
+            // Layout dua panel: prompt AI, atau prompt yang punya database (builder).
+            this.splitLayout = this.useAi || !!prompt.has_database;
             if (prompt.ai_provider && !AI_PROVIDERS[prompt.ai_provider]) console.warn(`ai_provider "${prompt.ai_provider}" tidak dikenal (pilihan: ${AI_PROVIDER_IDS.join(', ')}); memakai provider dari pengaturan.`);
             const fmt = String(this.activePrompt.ai_output || '').toLowerCase();
             this.aiFormatChoice = AI_FORMATS.includes(fmt) ? fmt : 'auto';

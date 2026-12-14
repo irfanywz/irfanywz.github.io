@@ -23,24 +23,32 @@ const lifecyclePart = () => ({
         const params = new URLSearchParams(window.location.search);
         this.globalSearchQuery = params.get('search') || '';
 
-        try {
-            this.pageData = await fetchJson(INDEX_URL);
-            this.choiceDbs = normalizeChoiceDbs(this.pageData.choice_databases);
-            this.allPrompts = this.flattenPrompts(this.pageData.categories);
-            this.selectedCategory = this.resolveCategoryParam(params.get('category'));
-
-            const target = this.findPromptByParam(params.get('prompt'));
-            if (target) this.openPromptDetail(target.json_url);
-            this.updateUrlParams(); // rewrites old or invalid links to the clean slug form
-        } catch (err) {
-            console.error('Gagal memuat index prompt:', err);
-        } finally {
-            this.isLoadingList = false;
-        }
+        await this.loadIndex();
+        this.updateUrlParams(); // rewrites old or invalid links to the clean slug form
 
         this.watchUrlParams();
         this.watchFormValues();
         this.watchAiSettings();
+    },
+
+    /**
+     * Escape menutup overlay paling atas saja (yang paling dalam menang),
+     * supaya satu tombol tidak menutup modal sekaligus halaman di belakangnya.
+     */
+    handleEscape() {
+        const overlays = [
+            [() => this.aiMenuOpen, () => { this.aiMenuOpen = false; }],
+            [() => this.choicePicker.open, () => this.closeChoicePicker()],
+            [() => this.showBatchModal, () => { this.showBatchModal = false; }],
+            [() => this.showSubModal, () => { this.showSubModal = false; }],
+            [() => this.resourceModalOpen, () => { this.resourceModalOpen = false; }],
+            [() => this.categoryOpen, () => { this.categoryOpen = false; }],
+            [() => this.aiHistoryOpen, () => { this.aiHistoryOpen = false; }],
+            [() => this.aiShowSettings, () => { this.aiShowSettings = false; }],
+            [() => this.modalOpen, () => this.closeModal()],
+        ];
+        const top = overlays.find(([isOpen]) => isOpen());
+        if (top) top[1]();
     },
 });
 

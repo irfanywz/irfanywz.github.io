@@ -1,49 +1,73 @@
 <!-- Modal: prompt detail -->
-<div x-show="modalOpen" class="fixed inset-0 z-50 overflow-y-auto flex items-center justify-center" :class="splitLayout ? 'p-0 sm:p-6' : 'px-4 py-6 sm:p-0'" style="display: none;">
-    <div @click="closeModal()" class="fixed inset-0 bg-black/60 backdrop-blur-xs"></div>
+<template x-teleport="body">
+<div x-show="modalOpen" x-cloak
+     class="fixed inset-0 z-[90] flex items-end sm:items-center justify-center sm:p-6"
+     role="dialog" aria-modal="true" aria-label="Detail prompt">
+    <div @click="closeModal()" class="absolute inset-0 bg-black/60 backdrop-blur-sm"></div>
 
-    <div class="relative w-full bg-white dark:bg-gray-900 shadow-2xl z-10 border border-gray-200 dark:border-gray-800 my-auto transition-[max-width] duration-200"
-         :class="splitLayout ? 'max-w-6xl h-[100dvh] sm:h-[min(860px,calc(100dvh-3rem))] flex flex-col overflow-hidden sm:rounded-2xl' : 'max-w-2xl p-5 sm:p-6 rounded-2xl'">
+    <div class="relative w-full bg-white dark:bg-gray-900 shadow-2xl ring-1 ring-black/5 dark:ring-white/10 overflow-hidden flex flex-col rounded-t-3xl sm:rounded-2xl"
+         :class="splitLayout ? 'max-w-6xl h-[100dvh] sm:h-[min(860px,calc(100dvh-3rem))]' : 'max-w-2xl max-h-[92dvh] sm:max-h-[min(860px,calc(100dvh-3rem))]'">
 
-        <div x-show="isLoadingDetail" role="status" :class="splitLayout ? 'p-5' : ''">
-            <span class="sr-only">Mengambil data prompt...</span>
-            <div class="animate-pulse motion-reduce:animate-none space-y-4" aria-hidden="true">
-                <div class="space-y-2">
-                    <div class="h-5 w-1/2 rounded bg-gray-200 dark:bg-gray-800"></div>
-                    <div class="h-3 w-3/4 rounded bg-gray-200 dark:bg-gray-800"></div>
-                </div>
-                <div class="h-40 rounded-xl bg-gray-200 dark:bg-gray-800"></div>
-                <div class="h-10 w-full sm:w-44 ml-auto rounded-xl bg-gray-200 dark:bg-gray-800"></div>
-            </div>
+        {{/* Handle bottom sheet (mobile) */}}
+        <div class="sm:hidden w-full flex justify-center pt-2.5 pb-1 flex-shrink-0">
+            <div class="w-11 h-1.5 rounded-full bg-gray-300 dark:bg-gray-700"></div>
         </div>
 
-        <div x-show="!isLoadingDetail" style="display: none;" :class="splitLayout ? 'flex flex-col flex-1 min-h-0' : 'space-y-4'">
+        {{/* Memuat detail */}}
+        <div x-show="isLoadingDetail" role="status" class="p-5 sm:p-6">
+            <span class="sr-only">Mengambil data prompt...</span>
+            <div class="flex items-center gap-3 pb-5 border-b border-gray-100 dark:border-gray-800">
+                <div class="w-9 h-9 rounded-xl bg-gray-200 dark:bg-gray-800 animate-pulse motion-reduce:animate-none"></div>
+                <div class="space-y-2 flex-grow">
+                    <div class="h-4 w-1/2 rounded bg-gray-200 dark:bg-gray-800 animate-pulse motion-reduce:animate-none"></div>
+                    <div class="h-3 w-3/4 rounded bg-gray-200 dark:bg-gray-800 animate-pulse motion-reduce:animate-none"></div>
+                </div>
+            </div>
+            <div class="mt-5 h-40 rounded-xl bg-gray-200 dark:bg-gray-800 animate-pulse motion-reduce:animate-none"></div>
+            <div class="mt-4 h-10 w-full sm:w-44 ml-auto rounded-xl bg-gray-200 dark:bg-gray-800 animate-pulse motion-reduce:animate-none"></div>
+        </div>
+
+        {{/* Isi */}}
+        <div x-show="!isLoadingDetail" x-cloak class="flex flex-col flex-1 min-h-0">
+
+            {{/* Header: AI (dua panel) atau biasa */}}
             <template x-if="useAi">
                 {{ partial "components/prompt-app/detail-ai-header.html" . }}
             </template>
             <template x-if="!useAi">
-                <div class="flex items-start justify-between gap-3 mb-1">
-                    <div>
-                        <h3 class="text-base sm:text-lg font-bold text-gray-900 dark:text-white" x-text="activePrompt.title"></h3>
-                        <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5" x-text="activePrompt.description"></p>
+                <div class="flex items-start justify-between gap-3 px-5 sm:px-6 py-4 border-b border-gray-100 dark:border-gray-800 flex-shrink-0">
+                    <div class="flex items-start gap-3 min-w-0">
+                        <span class="hidden sm:grid place-items-center w-9 h-9 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex-shrink-0">
+                            <span class="icon-[ri--file-list-3-line] w-5 h-5"></span>
+                        </span>
+                        <div class="min-w-0">
+                            <h3 class="text-base sm:text-lg font-bold text-gray-900 dark:text-white leading-tight truncate"
+                                :title="activePrompt.title" x-text="activePrompt.title"></h3>
+                            <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5 line-clamp-2" x-text="activePrompt.description"></p>
+                        </div>
                     </div>
                     {{ partial "components/prompt-app/detail-header-actions.html" . }}
                 </div>
             </template>
 
-            {{ partial "components/prompt-app/detail-database.html" . }}
+            {{/* Body: dua panel (AI / database) atau form biasa (di-scroll di dalam kartu) */}}
+            <div class="flex-1 min-h-0 flex flex-col"
+                 :class="splitLayout ? '' : 'overflow-y-auto overscroll-contain px-5 sm:px-6 py-4'">
 
-            <!-- B: regular prompt with dynamic form (use_ai: two-pane dialog, otherwise the compact form) -->
-            <template x-if="!activePrompt.has_database">
-                <div :class="useAi ? 'flex flex-col flex-1 min-h-0' : ''">
-                    <template x-if="useAi">
-                        {{ partial "components/prompt-app/detail-ai-layout.html" . }}
-                    </template>
-                    <template x-if="!useAi">
-                        {{ partial "components/prompt-app/detail-form.html" . }}
-                    </template>
-                </div>
-            </template>
+                {{ partial "components/prompt-app/detail-database.html" . }}
+
+                <template x-if="!activePrompt.has_database">
+                    <div :class="useAi ? 'flex flex-col flex-1 min-h-0' : ''">
+                        <template x-if="useAi">
+                            {{ partial "components/prompt-app/detail-ai-layout.html" . }}
+                        </template>
+                        <template x-if="!useAi">
+                            {{ partial "components/prompt-app/detail-form.html" . }}
+                        </template>
+                    </div>
+                </template>
+            </div>
         </div>
     </div>
 </div>
+</template>

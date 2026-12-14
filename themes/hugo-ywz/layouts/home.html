@@ -16,7 +16,7 @@
                     <!-- Widget khusus di Halaman 1 saja -->
                     {{ if eq $paginator.PageNumber 1 }}
 
-                        {{ partial "home/featured-random.html" . }}
+                        <!-- {{ partial "home/featured-random.html" . }} -->
 
                         {{ partial "home/topic-posts-static.html" (dict "topic" "Teknologi" "title" "Kilas Teknologi" "limit" 4 "layout" "hero" "accent" "indigo") }}
 

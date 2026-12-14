@@ -7,10 +7,6 @@ image: music-max.avif
 topics: ["Teknologi"]
 keywords: ["Aplikasi"]
 series: "Portofolio Aplikasi"
-# series_name: "Portofolio"
-# series_links:
-#   - "promise-ety"  
-#   - "music-max"
 showAds: false
 adPositions: []
 layout: "nosidebar"

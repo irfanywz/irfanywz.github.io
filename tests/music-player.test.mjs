@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-    LOOP, filterTracks, flattenCategories, formatTime, indexAfterReorder,
-    loopIconClass, shuffled, volumeIconClass,
+    LOOP, filterByCategory, filterTracks, flattenCategories, formatTime, indexAfterReorder,
+    loopIconClass, shuffled, stepTrackId, uniqueCategories, volumeIconClass,
 } from '../themes/hugo-ywz/assets/js/components/music-player/playlist.js';
-import { readSettings, writeSettings } from '../themes/hugo-ywz/assets/js/components/music-player/settings.js';
+import { readSettings, sanitizeSettings, writeSettings } from '../themes/hugo-ywz/assets/js/components/music-player/settings.js';
 import { ensureYouTubeApi } from '../themes/hugo-ywz/assets/js/components/music-player/youtube.js';
 
 const tracks = [
@@ -23,6 +23,32 @@ test('flattenCategories: gabung semua kategori, searchText lowercase tanpa nilai
     assert.equal(out[0].categoryTitle, 'Rock');
     assert.equal(out[0].searchText, 'satu band rock');
     assert.equal(out[1].searchText, 'dua rock');
+    assert.equal(out[1].artist, '');
+});
+
+test('flattenCategories: entri tanpa id/title dan id duplikat dibuang', () => {
+    const out = flattenCategories([
+        {
+            category_title: 'Rock',
+            playlist: [
+                { title: 'Satu', youtubeId: 'a' },
+                { title: 'Tanpa id' },
+                { youtubeId: 'b' },
+                { title: 'Duplikat', youtubeId: 'a' },
+                { title: ' Spasi ', youtubeId: '  c  ' },
+            ],
+        },
+        null,
+        { category_title: 'Lain', playlist: null },
+    ]);
+    assert.deepEqual(out.map(t => t.youtubeId), ['a', 'c']);
+    assert.equal(out[1].title, 'Spasi');
+});
+
+test('uniqueCategories: unik, jumlah benar, urut kemunculan', () => {
+    const tracks = [{ categoryTitle: 'B' }, { categoryTitle: 'A' }, { categoryTitle: 'B' }, { categoryTitle: '' }];
+    assert.deepEqual(uniqueCategories(tracks), [{ title: 'B', count: 2 }, { title: 'A', count: 1 }]);
+    assert.deepEqual(uniqueCategories([]), []);
 });
 
 test('shuffled: salinan baru berisi elemen yang sama, input tidak berubah, bisa deterministik', () => {
@@ -34,17 +60,39 @@ test('shuffled: salinan baru berisi elemen yang sama, input tidak berubah, bisa 
     assert.deepEqual(out, shuffled(input, () => 0));
 });
 
-test('formatTime: m:ss, nilai tidak valid jadi 0:00', () => {
+test('formatTime: m:ss, h:mm:ss untuk satu jam ke atas, nilai tidak valid jadi 0:00', () => {
     assert.equal(formatTime(0), '0:00');
     assert.equal(formatTime(NaN), '0:00');
+    assert.equal(formatTime(undefined), '0:00');
+    assert.equal(formatTime(-5), '0:00');
     assert.equal(formatTime(75), '1:15');
     assert.equal(formatTime(3599), '59:59');
+    assert.equal(formatTime(3600), '1:00:00');
+    assert.equal(formatTime(3672), '1:01:12');
 });
 
 test('filterTracks: kosong = array yang sama, query dicocokkan case-insensitive', () => {
     assert.equal(filterTracks(tracks, '   '), tracks);
     assert.deepEqual(filterTracks(tracks, ' POP ').map(t => t.youtubeId), ['b', 'c']);
     assert.deepEqual(filterTracks(tracks, 'xyz'), []);
+});
+
+test('filterByCategory: kategori kosong mengembalikan daftar yang sama, selain itu cocok persis', () => {
+    const list = [
+        { youtubeId: 'a', categoryTitle: 'Rock' },
+        { youtubeId: 'b', categoryTitle: 'Pop' },
+    ];
+    assert.equal(filterByCategory(list, ''), list);
+    assert.deepEqual(filterByCategory(list, 'Pop').map(t => t.youtubeId), ['b']);
+});
+
+test('stepTrackId: berputar di ujung daftar, pakai daftar yang sedang tampil', () => {
+    const list = [{ youtubeId: 'a' }, { youtubeId: 'b' }, { youtubeId: 'c' }];
+    assert.equal(stepTrackId(list, 'a', 1), 'b');
+    assert.equal(stepTrackId(list, 'c', 1), 'a');
+    assert.equal(stepTrackId(list, 'a', -1), 'c');
+    assert.equal(stepTrackId(list, 'zzz', 1), 'a');
+    assert.equal(stepTrackId([], 'a', 1), null);
 });
 
 test('indexAfterReorder: ikut lagu yang sama, 0 bila tidak ada', () => {
@@ -63,7 +111,7 @@ test('ikon volume dan loop', () => {
 });
 
 // ---------------- settings.js ----------------
-const DEFAULTS = { volume: 80, isMuted: false, loopMode: 0, isShuffled: false };
+const DEFAULTS = { volume: 80, isMuted: false, loopMode: 0, isShuffled: false, lastTrackId: '' };
 const fakeStorage = (initial) => {
     const m = new Map(Object.entries(initial || {}));
     return { getItem: k => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, v), m };
@@ -73,7 +121,23 @@ const silenceWarn = (fn) => { const w = console.warn; console.warn = () => {}; t
 test('readSettings: belum ada = null; sebagian kunci diisi default', () => {
     assert.equal(readSettings('k', DEFAULTS, fakeStorage()), null);
     const s = readSettings('k', DEFAULTS, fakeStorage({ k: '{"volume":30,"loopMode":2}' }));
-    assert.deepEqual(s, { volume: 30, isMuted: false, loopMode: 2, isShuffled: false });
+    assert.deepEqual(s, { volume: 30, isMuted: false, loopMode: 2, isShuffled: false, lastTrackId: '' });
+});
+
+test('sanitizeSettings: nilai rusak diganti default, volume dijepit 0-100', () => {
+    assert.equal(sanitizeSettings(null, DEFAULTS), null);
+    assert.equal(sanitizeSettings('bukan objek', DEFAULTS), null);
+
+    const out = sanitizeSettings({ volume: 250, loopMode: 9, isMuted: 'ya', isShuffled: 1, lastTrackId: 42 }, DEFAULTS);
+    assert.deepEqual(out, { volume: 100, isMuted: false, loopMode: 0, isShuffled: false, lastTrackId: '' });
+
+    const neg = sanitizeSettings({ volume: -20, loopMode: 1.5 }, DEFAULTS);
+    assert.equal(neg.volume, 0);
+    assert.equal(neg.loopMode, 0);
+
+    assert.equal(sanitizeSettings({ volume: '90' }, DEFAULTS).volume, 80);
+    assert.equal(sanitizeSettings({ loopMode: 2, lastTrackId: 'abc' }, DEFAULTS).loopMode, 2);
+    assert.equal(sanitizeSettings({ lastTrackId: 'abc' }, DEFAULTS).lastTrackId, 'abc');
 });
 
 test('readSettings: JSON rusak atau storage error tidak melempar, hasil null', () => {

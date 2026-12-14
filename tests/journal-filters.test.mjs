@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { FILTER_TABS, GROUPS_PER_PAGE, buildOptions, groupByMonth, matchesFilters, normalizeJournal, paginateGroups } from '../themes/hugo-ywz/assets/js/pages/journal/filters.js';
+import { FILTER_TABS, GROUPS_PER_PAGE, buildOptions, groupByMonth, matchesFilters, normalizeJournal, paginateGroups, relativeDayLabel } from '../themes/hugo-ywz/assets/js/pages/journal/filters.js';
 
 const raw = (over = {}) => ({ title: 'Rapat Besar', year: 2025, month: 'Desember', categories: ['Kerja'], ...over });
 
@@ -15,6 +15,38 @@ test('normalizeJournal: tahun kosong dan kategori hilang tidak error', () => {
     const j = normalizeJournal({ title: 'X', year: null });
     assert.equal(j.year, '');
     assert.deepEqual(j.categories, []);
+});
+
+test('normalizeJournal: ringkasan, cuaca, lokasi dirapikan; field baru punya default aman', () => {
+    const j = normalizeJournal(raw({
+        excerpt: '  baris satu\nbaris  dua  ',
+        weather: ' Hujan ',
+        weatherIcon: 'icon-[ri--rainy-line]',
+        weatherColor: 'text-blue-500',
+        location: 'Bogor,\nIndonesia',
+    }));
+    assert.equal(j.excerpt, 'baris satu baris dua');
+    assert.equal(j.weather, 'Hujan');
+    assert.equal(j.location, 'Bogor, Indonesia');
+    assert.equal(j.weatherIcon, 'icon-[ri--rainy-line]');
+
+    const kosong = normalizeJournal({ title: 'X' });
+    assert.equal(kosong.excerpt, '');
+    assert.equal(kosong.weather, '');
+    assert.equal(kosong.weatherIcon, '');
+    assert.equal(kosong.location, '');
+});
+
+test('relativeDayLabel: hari ini, kemarin, beberapa hari lalu, dan batas seminggu', () => {
+    const now = new Date('2026-12-14T10:00:00');
+    assert.equal(relativeDayLabel('2026-12-14', now), 'Hari ini');
+    assert.equal(relativeDayLabel('2026-12-13', now), 'Kemarin');
+    assert.equal(relativeDayLabel('2026-12-11', now), '3 hari lalu');
+    assert.equal(relativeDayLabel('2026-12-07', now), '7 hari lalu');
+    assert.equal(relativeDayLabel('2026-12-06', now), '');
+    assert.equal(relativeDayLabel('2026-12-20', now), '');
+    assert.equal(relativeDayLabel('', now), '');
+    assert.equal(relativeDayLabel('bukan-tanggal', now), '');
 });
 
 test('buildOptions: opsi "semua" di depan, tahun terbaru dulu, kategori alfabetis, ada hitungan', () => {

@@ -6,6 +6,18 @@ const HTML_ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'
 const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (ch) => HTML_ESCAPES[ch]);
 const escapeRegExp = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const highlight = (value) => `<span class="${HIGHLIGHT_CLASS}">${escapeHtml(value)}</span>`;
+
+/**
+ * Jaring pengaman untuk HTML yang dipasang lewat x-html (hasil AI). Semua renderer di file ini
+ * sudah meng-escape teks lebih dulu, jadi fungsi ini hanya menambal bila nanti ada jalur baru:
+ * buang tag berbahaya dan atribut event/javascript:.
+ */
+function sanitizeAiHtml(html) {
+    return String(html ?? '')
+        .replace(/<\s*\/?\s*(script|iframe|object|embed|style|link|meta|form|base)\b[^>]*>/gi, '')
+        .replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '')
+        .replace(/\b(href|src)\s*=\s*(?:"\s*javascript:[^"]*"|'\s*javascript:[^']*')/gi, '$1="#"');
+}
 const includesQuery = (query, ...fields) => fields.some((f) => f && f.toLowerCase().includes(query));
 
 /** Size of a text: characters, words and an estimated token count. */

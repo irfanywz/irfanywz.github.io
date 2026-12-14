@@ -8,7 +8,6 @@ const builderPart = () => ({
     builderValues: {}, // values for [VAR] placeholders in builderInput
     builderImage: '',
     selectedItem: null,
-    showDbPicker: false,
     dbSearchQuery: '',
     selectedDbCategory: 'all',
 
@@ -83,6 +82,5 @@ const builderPart = () => ({
         this.builderImage = item.image;
         this.builderValues = {};
         this.dynamicInputs = {};
-        this.showDbPicker = false;
     },
 });

@@ -7,9 +7,35 @@ const listPart = () => ({
     pageData: {},
     allPrompts: [],
     isLoadingList: true,
+    loadFailed: false,
     selectedCategory: 'all',
     globalSearchQuery: '',
     categoryOpen: false,
+
+    /** Muat index.json sekali. Dipakai init() dan tombol "Coba lagi" saat muat gagal. */
+    async loadIndex() {
+        this.isLoadingList = true;
+        this.loadFailed = false;
+        try {
+            this.pageData = await fetchJson(INDEX_URL);
+            this.choiceDbs = normalizeChoiceDbs(this.pageData.choice_databases);
+            this.allPrompts = this.flattenPrompts(this.pageData.categories);
+
+            const params = new URLSearchParams(window.location.search);
+            this.selectedCategory = this.resolveCategoryParam(params.get('category'));
+            const target = this.findPromptByParam(params.get('prompt'));
+            if (target) this.openPromptDetail(target.json_url);
+        } catch (err) {
+            console.error('Gagal memuat index prompt:', err);
+            this.loadFailed = true;
+        } finally {
+            this.isLoadingList = false;
+        }
+    },
+
+    retryIndex() {
+        this.loadIndex();
+    },
 
     flattenPrompts(categories = []) {
         return categories.flatMap((cat) =>
@@ -98,5 +124,24 @@ const listPart = () => ({
 
     selectCategory(slug) {
         this.selectedCategory = slug;
+    },
+
+    /** Link shareable untuk satu prompt; klik normal tetap membuka modal (lihat @click.prevent di kartu). */
+    promptHref(prompt) {
+        const params = new URLSearchParams();
+        if (this.selectedCategory !== 'all') params.set('category', this.selectedCategory);
+        const query = this.globalSearchQuery.trim();
+        if (query) params.set('search', query);
+        params.set('prompt', prompt.slug);
+        return `?${params.toString()}`;
+    },
+
+    get isListFiltered() {
+        return this.selectedCategory !== 'all' || this.globalSearchQuery.trim() !== '';
+    },
+
+    resetListFilters() {
+        this.selectedCategory = 'all';
+        this.globalSearchQuery = '';
     },
 });

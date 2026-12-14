@@ -2,7 +2,7 @@
 title: Rekap Bulan November
 slug: Rekap Bulan November
 date: 2026-12-01T14:00:35+07:00
-weather: Cerah
+weather: Mendung
 location: Bogor, Indonesia
 journal_category: ["Sakit"]
 draft: false

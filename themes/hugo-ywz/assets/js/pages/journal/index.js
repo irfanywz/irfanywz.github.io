@@ -2,7 +2,7 @@
 // Dibuild lewat layouts/_partials/components/inline-bundle.html; params.dataUrl = URL journal/index.json.
 import * as params from '@params';
 import { fetchJson } from '../../lib/http.js';
-import { FILTER_TABS, GROUPS_PER_PAGE, buildOptions, groupByMonth, matchesFilters, normalizeJournal, paginateGroups } from './filters.js';
+import { FILTER_TABS, GROUPS_PER_PAGE, buildOptions, groupByMonth, matchesFilters, normalizeJournal, paginateGroups, relativeDayLabel } from './filters.js';
 
 const OPTION_CLASS = {
     selected: 'bg-indigo-600 text-white shadow-xs',
@@ -130,6 +130,11 @@ document.addEventListener('alpine:init', () => {
 
         get remainingGroups() {
             return this.groups.length - this.visibleGroups.length;
+        },
+
+        /** Label relatif untuk entri terbaru; kosong untuk entri lama (badge tidak ditampilkan). */
+        relativeDay(dateString) {
+            return relativeDayLabel(dateString, new Date());
         },
 
         get hasActiveFilters() {

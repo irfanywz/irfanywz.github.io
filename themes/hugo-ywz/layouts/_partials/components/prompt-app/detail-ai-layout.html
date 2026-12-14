@@ -13,7 +13,7 @@
          :class="aiPane === 'form' ? 'flex' : 'hidden lg:flex'">
         <div class="flex-1 min-h-0 overflow-y-auto p-4">
             {{ partial "components/prompt-app/detail-form-fields.html" . }}
-            <p x-show="promptFields.length === 0" style="display: none;" class="text-xs text-gray-500 dark:text-gray-400 leading-relaxed">Prompt ini tidak punya parameter. Tekan Generate untuk menjalankannya.</p>
+            <p x-show="promptFields.length === 0" class="text-xs text-gray-500 dark:text-gray-400 leading-relaxed" x-cloak>Prompt ini tidak punya parameter. Tekan Generate untuk menjalankannya.</p>
         </div>
         <div class="flex-shrink-0 border-t border-gray-200 dark:border-gray-800 p-3 space-y-2.5">
             <div class="flex items-center justify-between gap-2">

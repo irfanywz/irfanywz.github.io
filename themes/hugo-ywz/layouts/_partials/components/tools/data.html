@@ -1,0 +1,30 @@
+{{- /*
+  components/tools/data.html — daftar alat halaman /tools/ sebagai JSON untuk ditanam di HTML.
+
+  Ditulis ke <script type="application/json" id="tools-data"> supaya kartu langsung tampil tanpa
+  permintaan jaringan tambahan. Isinya sama dengan tools/list.index.json.
+*/ -}}
+{{- $items := slice -}}
+{{- range .Pages -}}
+  {{- $description := .Params.description | default (.Summary | plainify) | strings.TrimSpace -}}
+  {{- $icon := or .Params.icon "icon-[ri--wrench-line]" -}}
+  {{- $categories := or .Params.categories (slice "General") -}}
+  {{- if .Params.link -}}
+    {{- $items = $items | append (dict
+        "title" .Title
+        "description" $description
+        "permalink" .Params.link
+        "isExternal" true
+        "icon" $icon
+        "categories" $categories) -}}
+  {{- else -}}
+    {{- $items = $items | append (dict
+        "title" .Title
+        "description" $description
+        "permalink" .RelPermalink
+        "isExternal" false
+        "icon" $icon
+        "categories" $categories) -}}
+  {{- end -}}
+{{- end -}}
+{{- $items | jsonify -}}

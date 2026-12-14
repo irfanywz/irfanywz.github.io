@@ -1,0 +1,29 @@
+{{- /*
+  components/tools/category-nav.html — daftar tombol kategori alat.
+  Butuh scope Alpine: `categories`, `category`, `totalCount`, `selectCategory(name)`.
+*/ -}}
+<div class="space-y-1">
+    <button @click="selectCategory('all')"
+            :aria-pressed="category === 'all'"
+            :class="category === 'all' ? 'bg-indigo-600 text-white font-bold shadow-xs' : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 font-medium'"
+            class="w-full flex items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 text-xs transition cursor-pointer text-left">
+        <span class="flex items-center gap-2">
+            <span class="icon-[ri--apps-2-line] w-4 h-4"></span>
+            Semua Alat
+        </span>
+        <span class="text-[10px] px-2 py-0.5 rounded-md bg-black/10 dark:bg-white/10 tabular-nums" x-text="totalCount"></span>
+    </button>
+
+    <template x-for="cat in categories" :key="cat.name">
+        <button @click="selectCategory(cat.name)"
+                :aria-pressed="category === cat.name"
+                :class="category === cat.name ? 'bg-indigo-600 text-white font-bold shadow-xs' : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 font-medium'"
+                class="w-full flex items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 text-xs transition cursor-pointer text-left">
+            <span class="flex items-center gap-2 min-w-0">
+                <span class="icon-[ri--folder-3-line] w-4 h-4 opacity-70 flex-shrink-0"></span>
+                <span class="truncate capitalize" x-text="cat.name"></span>
+            </span>
+            <span class="text-[10px] px-2 py-0.5 rounded-md bg-black/10 dark:bg-white/10 tabular-nums flex-shrink-0" x-text="cat.count"></span>
+        </button>
+    </template>
+</div>

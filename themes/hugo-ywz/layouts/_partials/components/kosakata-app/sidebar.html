@@ -1,0 +1,99 @@
+{{/* Sidebar kategori (desktop) + bottom sheet kategori (mobile). */}}
+
+{{/* Desktop */}}
+<aside class="hidden md:flex w-56 lg:w-64 bg-white dark:bg-gray-900 border-r border-gray-100 dark:border-gray-800 flex-col flex-shrink-0">
+    <p class="px-4 pt-4 pb-2 text-[10px] font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500">
+        Kategori
+    </p>
+
+    <div class="flex-1 min-h-0 overflow-y-auto overscroll-contain px-2.5 pb-4 space-y-1">
+        <button @click="selectCategory('')"
+                :aria-pressed="selectedCategorySlug === ''"
+                :class="selectedCategorySlug === ''
+                    ? 'bg-emerald-600 text-white font-bold shadow-xs'
+                    : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800/60 font-medium'"
+                class="w-full px-3 py-2 rounded-xl text-xs transition flex items-center justify-between gap-2 text-left cursor-pointer">
+            <span class="flex items-center gap-2 min-w-0">
+                <span class="icon-[ri--apps-2-line] w-4 h-4 flex-shrink-0"></span>
+                <span class="truncate">Semua Kategori</span>
+            </span>
+            <span class="text-[10px] px-1.5 py-0.5 rounded-md bg-black/10 dark:bg-white/10 flex-shrink-0"
+                  x-text="totalVocabCount"></span>
+        </button>
+
+        <template x-for="cat in kosakataCategories" :key="'cat-' + cat.slug">
+            <button @click="selectCategory(cat.slug)"
+                    :aria-pressed="selectedCategorySlug === cat.slug"
+                    :class="selectedCategorySlug === cat.slug
+                        ? 'bg-emerald-600 text-white font-bold shadow-xs'
+                        : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800/60 font-medium'"
+                    class="w-full px-3 py-2 rounded-xl text-xs transition flex items-center justify-between gap-2 text-left cursor-pointer">
+                <span class="flex items-center gap-2 min-w-0">
+                    <span class="icon-[ri--folder-3-line] w-4 h-4 opacity-70 flex-shrink-0"></span>
+                    <span class="truncate capitalize" x-text="cat.category_title"></span>
+                </span>
+                <span class="text-[10px] px-1.5 py-0.5 rounded-md bg-black/10 dark:bg-white/10 flex-shrink-0"
+                      x-text="cat.vocabularies ? cat.vocabularies.length : 0"></span>
+            </button>
+        </template>
+    </div>
+</aside>
+
+{{/* Mobile sheet */}}
+<div x-show="categoryDropdownOpen" x-cloak class="absolute inset-0 z-40 md:hidden flex flex-col justify-end">
+    <div x-show="categoryDropdownOpen"
+         x-transition:enter="transition-opacity ease-out duration-200"
+         x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
+         x-transition:leave="transition-opacity ease-in duration-150"
+         x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0"
+         @click="categoryDropdownOpen = false"
+         class="absolute inset-0 bg-black/50 backdrop-blur-xs"></div>
+
+    <div x-show="categoryDropdownOpen"
+         x-transition:enter="transition-transform ease-out duration-300"
+         x-transition:enter-start="translate-y-full" x-transition:enter-end="translate-y-0"
+         x-transition:leave="transition-transform ease-in duration-200"
+         x-transition:leave-start="translate-y-0" x-transition:leave-end="translate-y-full"
+         class="relative bg-white dark:bg-gray-900 rounded-t-3xl shadow-2xl max-h-[75vh] flex flex-col z-50">
+
+        <div class="flex items-center justify-between px-5 py-3.5 border-b border-gray-100 dark:border-gray-800 flex-shrink-0">
+            <h4 class="text-sm font-bold text-gray-900 dark:text-white flex items-center gap-2">
+                <span class="icon-[ri--folder-3-line] w-4 h-4 text-emerald-500"></span>
+                Pilih Kategori
+            </h4>
+            <button @click="categoryDropdownOpen = false" aria-label="Tutup pilih kategori"
+                    class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer">
+                <span class="icon-[ri--close-line] w-5 h-5"></span>
+            </button>
+        </div>
+
+        <div class="overflow-y-auto overscroll-contain px-3 py-3 space-y-1.5">
+            <button @click="selectCategory(''); categoryDropdownOpen = false"
+                    :class="selectedCategorySlug === ''
+                        ? 'bg-emerald-600 text-white font-bold'
+                        : 'bg-gray-50 dark:bg-gray-800 text-gray-700 dark:text-gray-300'"
+                    class="w-full px-4 py-3 rounded-xl text-xs transition flex items-center justify-between text-left cursor-pointer">
+                <span class="flex items-center gap-2.5">
+                    <span class="icon-[ri--apps-2-line] w-4 h-4"></span>
+                    Semua Kategori
+                </span>
+                <span class="text-[10px] px-2 py-0.5 rounded-md bg-black/10 dark:bg-white/10" x-text="totalVocabCount"></span>
+            </button>
+
+            <template x-for="cat in kosakataCategories" :key="'m-cat-' + cat.slug">
+                <button @click="selectCategory(cat.slug); categoryDropdownOpen = false"
+                        :class="selectedCategorySlug === cat.slug
+                            ? 'bg-emerald-600 text-white font-bold'
+                            : 'bg-gray-50 dark:bg-gray-800 text-gray-700 dark:text-gray-300'"
+                        class="w-full px-4 py-3 rounded-xl text-xs transition flex items-center justify-between text-left cursor-pointer">
+                    <span class="flex items-center gap-2.5 min-w-0">
+                        <span class="icon-[ri--folder-3-line] w-4 h-4 opacity-70 flex-shrink-0"></span>
+                        <span class="truncate capitalize" x-text="cat.category_title"></span>
+                    </span>
+                    <span class="text-[10px] px-2 py-0.5 rounded-md bg-black/10 dark:bg-white/10 flex-shrink-0"
+                          x-text="cat.vocabularies ? cat.vocabularies.length : 0"></span>
+                </button>
+            </template>
+        </div>
+    </div>
+</div>

@@ -16,9 +16,12 @@ export function activeCategoryTitle(categories, slug) {
 
 /** Kutipan cocok bila `query` (lowercase) ada di teks atau penulis. */
 export function quoteMatches(quote, query) {
-    const matchesText = quote.text && quote.text.toLowerCase().includes(query);
-    const matchesAuthor = quote.author && quote.author.toLowerCase().includes(query);
-    return matchesText || matchesAuthor;
+    const q = (query || '').toLowerCase().trim();
+    if (!q) return true;
+
+    const text = typeof quote?.text === 'string' ? quote.text.toLowerCase() : '';
+    const author = typeof quote?.author === 'string' ? quote.author.toLowerCase() : '';
+    return text.includes(q) || author.includes(q);
 }
 
 /**
@@ -30,13 +33,10 @@ export function groupQuotes(categories, { slug, search }) {
     const result = [];
     if (!categories) return result;
 
-    categories.forEach(cat => {
-        if (slug !== '' && cat.slug !== slug) {
-            return;
-        }
+    for (const cat of categories) {
+        if (slug !== '' && cat.slug !== slug) continue;
 
-        const query = (search || '').toLowerCase();
-        const quotes = (cat.quotes || []).filter(q => quoteMatches(q, query));
+        const quotes = (cat.quotes || []).filter(q => quoteMatches(q, search));
 
         if (quotes.length > 0) {
             result.push({
@@ -45,7 +45,12 @@ export function groupQuotes(categories, { slug, search }) {
                 quotes,
             });
         }
-    });
+    }
 
     return result;
+}
+
+/** Total kutipan pada hasil groupQuotes, untuk label "N kutipan". */
+export function countQuotes(groups) {
+    return (groups || []).reduce((total, group) => total + group.quotes.length, 0);
 }

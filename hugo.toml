@@ -25,7 +25,7 @@ pagination.pagerSize = 6
   avatar = "avatar.avif"
   logo = "logo.avif"
   logoText = "logo-text.avif"
-  profileDescription = "Hal-hal baik akan sering datang dan terjadi kedalam kehidupanmu"
+  profileDescription = "Hal-hal baik selalu datang dan terjadi dalam kehidupanmu, irfanywz"
 
   author = "irfanywz"
   description = "blog irfanywz menulis dan berbagi hal menarik seputar konten kreator, affilate, dan youtuber"
@@ -127,18 +127,25 @@ weight = 40
 # menu offcanvas
 # ======================
 
+# =============== prompt
+
 [[menu.offcanvas]]
-name = "Animasi"
-url = "/animasi/"
-pre = "icon-[ri--movie-line]"
+name = "Prompt"
 weight = 10
 [menu.offcanvas.params]
-  # group = "animasiz"
+  separator = true
+
+[[menu.offcanvas]]
+name = "Animasi"
+url = "/prompt-animasi/"
+pre = "icon-[ri--movie-line]"
+weight = 11
+[menu.offcanvas.params]
   color = "text-rose-500"
 
 [[menu.offcanvas]]
 name = "Musik"
-url = "/musik/"
+url = "/prompt-musik/"
 pre = "icon-[ri--music-2-line]"
 weight = 15
 [menu.offcanvas.params]
@@ -146,39 +153,71 @@ weight = 15
 
 [[menu.offcanvas]]
 name = "Footage"
-url = "/footage/"
+url = "/prompt-footage/"
 pre = "icon-[ri--video-line]"
 weight = 16
 [menu.offcanvas.params]
   color = "text-violet-500"
 
 [[menu.offcanvas]]
-name = "Prompt"
-url = "/prompt/"
+name = "Koleksi"
+url = "/prompt-koleksi/"
 pre = "icon-[ri--magic-line]"
 weight = 20
 [menu.offcanvas.params]
   color = "text-emerald-500"
 
+# =============== lain-lain
+
 [[menu.offcanvas]]
 name = "Alat"
 url = "/tools/"
 pre = "icon-[ri--wrench-line]"
-weight = 50
+weight = 5
 [menu.offcanvas.params]
   color = "text-orange-500"
+
+[[menu.offcanvas]]
+name = "Jurnal"
+url = "/journal"
+pre = "icon-[ri--newspaper-line]"
+weight = 1
+[menu.offcanvas.params]
+  color = "text-blue-500"  
 
 [[menu.offcanvas]]
 name = "Membership"
 url = "/membership"
 pre = "icon-[lucide--crown]"
-weight = 55
+weight = 9
 [menu.offcanvas.params]
   color = "text-amber-500"
 
+[[menu.offcanvas]]
+name = "Dukungan"
+url = "/support/"
+pre = "icon-[ri--heart-3-line]"
+weight = 9
+[menu.offcanvas.params]
+  color = "text-rose-500"  
+
+# Contoh dropdown offcanvas
+# =========================
+# Item dengan `params.group` yang sama otomatis dikumpulkan jadi satu dropdown.
+# Grup muncul di posisi item pertamanya (weight terkecil) dan urutan grup ikut
+# weight tersebut. Item pertama juga yang menentukan tampilan grup:
+#
+#   group           (wajib)  nama grup, dipakai sebagai kunci pengelompokan
+#   dropdown_title  (opsional) judul grup; default = `group` di-humanize
+#   dropdown_icon   (opsional) ikon grup; default icon-[ri--apps-2-line]
+#   group_url       (opsional) bila diisi, judul grup jadi tautan; bila kosong
+#                              judul grup hanya membuka/menutup daftar
+#
+# Item pertama boleh tanpa `url` (murni header dropdown). Item tanpa `url`
+# tidak dirender sebagai tautan anak.
+#
 # [[menu.offcanvas]]
-# name = "Prompt"
-# url = "/animasi/prompt/"
+# name = "Animasi"
 # pre = "icon-[ri--magic-line]"
 # weight = 5
 # [menu.offcanvas.params]
@@ -187,16 +226,49 @@ weight = 55
 #   dropdown_title = "Animasi"
 #   dropdown_icon = "icon-[ri--movie-line]"
 #   color = "text-rose-500"
-
+#
+# [[menu.offcanvas]]
+# name = "Prompt"
+# url = "/animasi/prompt/"
+# pre = "icon-[ri--magic-line]"
+# weight = 6
+# [menu.offcanvas.params]
+#   group = "Animasi"
+#   color = "text-rose-500"
+#
 # [[menu.offcanvas]]
 # name = "SFX"
 # url = "/animasi/sfx/"
 # pre = "icon-[ri--music-2-line]"
-# weight = 6
+# weight = 7
 # [menu.offcanvas.params]
 #   group = "Animasi"
 #   color = "text-violet-500"
-
+#
+# Ingin dropdown yang judulnya bukan tautan? Kosongkan `group_url` — seluruh
+# baris judul (ikon + teks + panah) jadi satu tombol buka/tutup, jadi menu bisa
+# dibuka lewat klik teksnya.
+#
+# [[menu.offcanvas]]
+# name = "Koleksi"
+# pre = "icon-[ri--folder-line]"
+# weight = 60
+# [menu.offcanvas.params]
+#   group = "Koleksi"
+#   dropdown_title = "Koleksi"
+#   dropdown_icon = "icon-[ri--folder-line]"
+#
+# [[menu.offcanvas]]
+# name = "Footage"
+# url = "/footage/"
+# pre = "icon-[ri--video-line]"
+# weight = 61
+# [menu.offcanvas.params]
+#   group = "Koleksi"
+#   color = "text-violet-500"
+#
+# Item tanpa `params.group` tetap tampil sebagai tautan biasa di luar dropdown:
+#
 # [[menu.offcanvas]]
 # name = "Affiliate"
 # url = "/affiliate/"
@@ -205,24 +277,48 @@ weight = 55
 # [menu.offcanvas.params]
 #   color = "text-blue-500"
 
+# Contoh separator offcanvas
+# ==========================
+# Separator memisah bagian menu tanpa menyembunyikan tautan (beda dengan
+# dropdown yang melipat isinya). Ia hanya butuh `params.separator = true`;
+# `url`, `pre`, dan `color` diabaikan.
+#
+#   params.separator  (wajib)  tandai item sebagai garis pemisah
+#   name              (opsional) label kecil di kiri garis; kosongkan untuk
+#                                garis penuh tanpa teks
+#   weight            (opsional) posisi garis di antara item lain
+#
+# Separator tidak pernah masuk ke dalam dropdown, meski `params.group` diisi.
+#
+# [[menu.offcanvas]]
+# name = "Lainnya"
+# weight = 40
+# [menu.offcanvas.params]
+#   separator = true
+#
+# [[menu.offcanvas]]
+# weight = 41
+# [menu.offcanvas.params]
+#   separator = true   # garis penuh tanpa label
+
 # menu offcanvas social
 # =======================
 
-[[menu.social]]
-name = "Jurnal"
-url = "/journal"
-pre = "icon-[ri--newspaper-line]"
-weight = 3
-[menu.social.params]
-  color = "text-blue-500"
+# [[menu.social]]
+# name = "Jurnal"
+# url = "/journal"
+# pre = "icon-[ri--newspaper-line]"
+# weight = 3
+# [menu.social.params]
+#   color = "text-blue-500"
 
-[[menu.social]]
-name = "Dukungan"
-url = "/support/"
-pre = "icon-[ri--heart-3-line]"
-weight = 4
-[menu.social.params]
-  color = "text-rose-500"
+# [[menu.social]]
+# name = "Dukungan"
+# url = "/support/"
+# pre = "icon-[ri--heart-3-line]"
+# weight = 4
+# [menu.social.params]
+#   color = "text-rose-500"
 
 # menu bottom mobile
 # ======================

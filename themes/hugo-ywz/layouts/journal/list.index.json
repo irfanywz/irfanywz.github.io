@@ -7,16 +7,42 @@
   {{- range (.Params.journal_category | default slice) -}}
     {{- with trim . " " }}{{ $cats = $cats | append . }}{{ end -}}
   {{- end -}}
-  {{- $item := dict 
-    "title" .Title 
-    "permalink" .RelPermalink 
-    "date" (.Date.Format "2006-01-02") 
-    "year" (.Date.Format "2006") 
-    "month" (.Date.Format "January 2006") 
-    "day" (.Date.Format "02") 
-    "dayName" (lower (slicestr (i18n .Date.Weekday) 0 3)) 
-    "draft" .Draft 
+
+  {{/* Ikon cuaca: kelas ditulis utuh agar terdeteksi pemindai Tailwind */}}
+  {{- $wIcon := "icon-[ri--sun-line]" -}}
+  {{- $wColor := "text-gray-400" -}}
+  {{- if eq .Params.weather "Hujan" -}}
+    {{- $wIcon = "icon-[ri--rainy-line]" }}{{ $wColor = "text-blue-500" -}}
+  {{- else if eq .Params.weather "Badai" -}}
+    {{- $wIcon = "icon-[ri--thunderstorms-line]" }}{{ $wColor = "text-purple-500" -}}
+  {{- else if eq .Params.weather "Cerah" -}}
+    {{- $wIcon = "icon-[ri--sun-line]" }}{{ $wColor = "text-amber-500" -}}
+  {{- else if eq .Params.weather "Berawan" -}}
+    {{- $wIcon = "icon-[ri--cloudy-line]" }}{{ $wColor = "text-gray-400" -}}
+  {{- else if eq .Params.weather "Mendung" -}}
+    {{- $wIcon = "icon-[ri--cloudy-line]" }}{{ $wColor = "text-gray-500" -}}
+  {{- end -}}
+
+  {{- $excerpt := "" -}}
+  {{- with .Summary -}}
+    {{- $excerpt = . | plainify | htmlUnescape | replaceRE `\s+` " " | strings.TrimSpace | truncate 140 -}}
+  {{- end -}}
+
+  {{- $item := dict
+    "title" .Title
+    "permalink" .RelPermalink
+    "date" (.Date.Format "2006-01-02")
+    "year" (.Date.Format "2006")
+    "month" (.Date.Format "January 2006")
+    "day" (.Date.Format "02")
+    "dayName" (lower (slicestr (i18n .Date.Weekday) 0 3))
+    "draft" .Draft
     "categories" $cats
+    "excerpt" $excerpt
+    "weather" (.Params.weather | default "")
+    "weatherIcon" $wIcon
+    "weatherColor" $wColor
+    "location" (.Params.location | default "")
   -}}
   {{- $data = $data | append $item -}}
 {{- end -}}

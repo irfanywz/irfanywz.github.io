@@ -28,12 +28,22 @@ export const FILTER_TABS = [
 
 export const ALL_ICON = 'icon-[ri--archive-drawer-line]';
 
+/** Rapikan teks dari JSON: buang newline berlebih dan spasi ganda. */
+function cleanText(value) {
+    return typeof value === 'string' ? value.replace(/\s+/g, ' ').trim() : '';
+}
+
 /** Normalise a raw journal entry once, so filtering code can stay simple. */
 export function normalizeJournal(raw) {
     return {
         ...raw,
         year: raw.year == null ? '' : String(raw.year),
         date: typeof raw.date === 'string' ? raw.date : '',
+        excerpt: cleanText(raw.excerpt),
+        weather: cleanText(raw.weather),
+        weatherIcon: raw.weatherIcon || '',
+        weatherColor: raw.weatherColor || '',
+        location: cleanText(raw.location),
         categories: (raw.categories || [])
             .map(c => String(c).trim())
             .filter(Boolean),
@@ -127,4 +137,23 @@ export const GROUPS_PER_PAGE = 12;
 /** Potong daftar grup untuk tampilan bertahap tanpa mengubah daftar aslinya. */
 export function paginateGroups(groups, limit) {
     return groups.slice(0, Math.max(0, limit));
+}
+
+/**
+ * Label relatif ("Hari ini", "Kemarin", "3 hari lalu") untuk tanggal ISO.
+ * Kosong bila tanggal tidak valid, di masa depan, atau lebih dari seminggu.
+ */
+export function relativeDayLabel(dateString, now = new Date()) {
+    const day = new Date(String(dateString) + 'T00:00:00');
+    if (!dateString || Number.isNaN(day.getTime())) return '';
+
+    const today = new Date(now);
+    today.setHours(0, 0, 0, 0);
+    const days = Math.round((today - day) / 86400000);
+
+    if (days < 0) return '';
+    if (days === 0) return 'Hari ini';
+    if (days === 1) return 'Kemarin';
+    if (days <= 7) return days + ' hari lalu';
+    return '';
 }

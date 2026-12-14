@@ -1,0 +1,59 @@
+{{/* Daftar istilah: header kategori aktif + kartu istilah. Mengandalkan Alpine dari kosakata-app.html. */}}
+<div class="flex-1 min-w-0 overflow-y-auto overscroll-contain px-4 sm:px-6 py-4 sm:py-5">
+    <div class="max-w-3xl mx-auto space-y-4">
+
+        {{/* Info kategori aktif */}}
+        <div class="flex items-end justify-between gap-3 pb-3 border-b border-gray-200 dark:border-gray-800">
+            <div class="min-w-0">
+                <h4 class="text-base sm:text-lg font-bold text-gray-900 dark:text-white capitalize truncate"
+                    x-text="activeCategoryTitle"></h4>
+                <p class="text-xs text-gray-400 mt-0.5" x-text="activeCategoryDescription"></p>
+            </div>
+            <span class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex-shrink-0"
+                  x-text="visibleVocabCount + ' istilah'"></span>
+        </div>
+
+        {{/* Kartu istilah */}}
+        <div class="space-y-3">
+            <template x-for="(v, vIndex) in filteredVocabularies" :key="'vocab-' + (v.slug || '') + '-' + vIndex">
+                <article class="p-4 rounded-2xl bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 shadow-xs hover:border-emerald-200 dark:hover:border-emerald-900/60 transition-colors space-y-2">
+                    <div class="flex items-start justify-between gap-3">
+                        <div class="min-w-0">
+                            <span class="text-[9px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 block mb-0.5 truncate"
+                                  x-text="v.categoryTitle"></span>
+                            <h5 class="text-sm sm:text-base font-bold text-gray-900 dark:text-white"
+                                x-text="v.term"></h5>
+                        </div>
+                        <span class="text-[10px] font-mono text-gray-400 bg-gray-50 dark:bg-gray-800 px-2 py-0.5 rounded-md flex-shrink-0"
+                              x-text="formatVocabDate(v.date)"></span>
+                    </div>
+
+                    <p class="text-xs sm:text-sm text-gray-700 dark:text-gray-300 leading-relaxed" x-text="v.definition"></p>
+
+                    <template x-if="v.example">
+                        <p class="mt-2 pt-2 border-t border-gray-100 dark:border-gray-800/80 text-xs text-gray-500 dark:text-gray-400 italic bg-gray-50/60 dark:bg-gray-800/30 p-2.5 rounded-xl">
+                            <span class="font-semibold not-italic">Contoh:</span>
+                            <span x-text="v.example"></span>
+                        </p>
+                    </template>
+                </article>
+            </template>
+
+            {{/* Kosong */}}
+            <template x-if="filteredVocabularies.length === 0">
+                <div class="text-center py-16 px-4">
+                    <span class="icon-[ri--search-eye-line] w-12 h-12 mx-auto block text-gray-300 dark:text-gray-700"></span>
+                    <p class="mt-3 text-sm font-semibold text-gray-700 dark:text-gray-300">Tidak ada kosakata yang cocok</p>
+                    <p class="mt-1 text-xs text-gray-400">
+                        <span x-show="totalVocabCount > 0">Coba kata kunci lain atau pilih kategori berbeda.</span>
+                        <span x-show="totalVocabCount === 0">Data kosakata belum tersedia.</span>
+                    </p>
+                    <button x-show="totalVocabCount > 0" x-cloak @click="resetFilters()"
+                            class="mt-4 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors cursor-pointer">
+                        Tampilkan semua
+                    </button>
+                </div>
+            </template>
+        </div>
+    </div>
+</div>

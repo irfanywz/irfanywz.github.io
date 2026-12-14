@@ -1,4 +1,5 @@
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6" x-data="promptApp()">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6" x-data="promptApp()"
+     @keydown.escape.window="handleEscape()">
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
@@ -10,8 +11,6 @@
     {{ partial "components/prompt-app/offcanvas-categories.html" . }}
 
     {{ partial "components/prompt-app/detail-modal.html" . }}
-
-    {{ partial "components/prompt-app/modal-db-picker.html" . }}
 
     {{ partial "components/prompt-app/modal-sub-prompt.html" . }}
 

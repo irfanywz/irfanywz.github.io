@@ -4,7 +4,7 @@
   "resources": {{ .Params.resources | jsonify }},
   "choice_databases": {{ .Params.choice_databases | jsonify }},
   "categories": [
-    {{- $promptSection := site.GetPage "section" "musik" -}}
+    {{- $promptSection := site.GetPage "section" "prompt-footage" -}}
     {{- if $promptSection -}}
       {{- /* Mengurutkan section berdasarkan nama direktori/folder */ -}}
       {{- $sections := sort $promptSection.Sections "File.Dir" "asc" -}}
@@ -22,6 +22,9 @@
             "slug": {{ $page.Slug | jsonify }},
             "description": {{ $page.Description | jsonify }},
             "image": {{ $page.Params.image | jsonify }},
+            "use_ai": {{ or (eq $page.Params.use_ai true) (eq $page.Params.use_ai "true") }},
+            "has_database": {{ or (eq $page.Params.has_database true) (eq $page.Params.has_database "true") }},
+            "variable_count": {{ len ($page.Params.variables_config | default dict) }},
             "json_url": {{ ($page.OutputFormats.Get "JSON").RelPermalink | jsonify }}
           }{{ if lt (add $pIndex 1) (len $sortedPages) }},{{ end }}
           {{- end -}}
