@@ -2,7 +2,7 @@
 // Dibuild lewat layouts/_partials/components/inline-bundle.html; params.dataUrl = URL tools/index.json.
 import * as params from '@params';
 import { fetchJsonOrNull } from '../../lib/http.js';
-import { categoryCounts, excludeCurrent, filterTools, normalizeTools } from './registry.js';
+import { categoryCounts, filterTools, markCurrent, normalizeTools } from './registry.js';
 
 /** Data alat yang ditanam server (halaman daftar) supaya kartu langsung ada tanpa fetch. */
 function readEmbeddedTools() {
@@ -93,7 +93,7 @@ function toolsApp() {
     };
 }
 
-/** Drawer "alat lainnya" di halaman detail: muat sekali saat pertama dibuka. */
+/** Drawer daftar alat di halaman detail: muat sekali saat pertama dibuka. */
 function toolsDrawerApp() {
     return {
         drawerOpen: false,
@@ -125,20 +125,21 @@ function toolsDrawerApp() {
             }
         },
 
-        get others() {
-            return excludeCurrent(this.tools, params.currentPath || '');
+        /** Daftar tetap lengkap; alat yang sedang dibuka hanya ditandai `current: true`. */
+        get items() {
+            return markCurrent(this.tools, params.currentPath || '');
         },
 
         get categories() {
-            return categoryCounts(this.others);
+            return categoryCounts(this.items);
         },
 
         get totalCount() {
-            return this.others.length;
+            return this.items.length;
         },
 
         get filteredTools() {
-            return filterTools(this.others, { search: this.search, category: this.category });
+            return filterTools(this.items, { search: this.search, category: this.category });
         },
 
         get activeCategoryTitle() {

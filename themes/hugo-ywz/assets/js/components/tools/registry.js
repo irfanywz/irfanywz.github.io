@@ -68,9 +68,14 @@ export function filterTools(tools, { search = '', category = 'all' } = {}) {
     });
 }
 
-/** Buang alat yang sedang dibuka dari daftar "alat lainnya". */
-export function excludeCurrent(tools, currentPath) {
+/**
+ * Tandai alat yang sedang dibuka dengan `current: true`, tanpa membuangnya dari daftar.
+ * Daftar alat harus tetap lengkap; alat aktif cukup ditandai supaya pengunjung tahu posisinya.
+ */
+export function markCurrent(tools, currentPath) {
     const current = normalizePath(currentPath);
-    if (current === '') return tools || [];
-    return (tools || []).filter(tool => normalizePath(tool.permalink) !== current);
+    return (tools || []).map(tool => ({
+        ...tool,
+        current: current !== '' && normalizePath(tool.permalink) === current,
+    }));
 }

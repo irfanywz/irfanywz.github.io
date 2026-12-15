@@ -7,220 +7,195 @@ categories:
   - "Web"
 ---
 
-<!-- Marked.js for Markdown conversion -->
+{{< rawhtml >}}
+{{< tool-header >}}
+<div class="w-full px-4 sm:px-6 lg:px-8 py-5 sm:py-7">
+    <div class="mx-auto max-w-6xl space-y-4">
+
+        <!-- Petunjuk singkat -->
+        <p class="flex items-start gap-2 rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-900/60 px-3.5 py-2.5 text-[11px] sm:text-xs leading-relaxed text-gray-600 dark:text-gray-400">
+            <span class="icon-[ri--information-line] text-sm text-indigo-500 shrink-0 mt-px"></span>
+            <span>Tulis HTML atau Markdown, lalu tekan <strong class="text-gray-800 dark:text-gray-200">Tukar</strong>. Hasilnya URI <code class="font-mono text-gray-800 dark:text-gray-200">data:text/html</code> yang bisa dibuka langsung di address bar.</span>
+        </p>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 items-start">
+
+            <!-- Panel sumber -->
+            <section class="flex flex-col overflow-hidden rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 shadow-sm">
+                <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 border-b border-gray-200 dark:border-gray-800 bg-gray-50/80 dark:bg-gray-950/40">
+                    <span class="flex items-center gap-2 min-w-0 text-[11px] font-bold uppercase tracking-wider text-gray-600 dark:text-gray-300">
+                        <span class="icon-[ri--input-method-line] text-sm text-indigo-500"></span>
+                        <span>Konten sumber</span>
+                    </span>
+                    <div id="modeSelector" class="inline-flex p-0.5 rounded-lg bg-gray-200/70 dark:bg-gray-800 shrink-0">
+                        <label for="modeHtml" class="px-2.5 py-1 rounded-md text-[10px] font-bold cursor-pointer text-gray-700 dark:text-gray-200">
+                            <input type="radio" id="modeHtml" name="inputMode" value="html" checked class="sr-only">
+                            HTML
+                        </label>
+                        <label for="modeMarkdown" class="px-2.5 py-1 rounded-md text-[10px] font-bold cursor-pointer text-gray-500 dark:text-gray-400">
+                            <input type="radio" id="modeMarkdown" name="inputMode" value="markdown" class="sr-only">
+                            Markdown
+                        </label>
+                    </div>
+                </div>
+
+                <label id="inputLabel" for="inputContent" class="sr-only">Konten masukan</label>
+                <textarea id="inputContent" rows="12" spellcheck="false" aria-label="Konten masukan"
+                          placeholder="Masukkan kod HTML yang lengkap di sini (termasuk <html> dan <body>)..."
+                          class="block w-full resize-y border-0 bg-transparent p-4 font-mono text-xs sm:text-sm leading-relaxed text-gray-800 dark:text-gray-200 placeholder:text-gray-400 focus:outline-none focus:ring-0"></textarea>
+
+                <div class="flex items-center justify-between gap-2 px-3.5 py-2 border-t border-gray-200 dark:border-gray-800 text-[10px] text-gray-400">
+                    <span>Markdown diubah lewat marked.js</span>
+                    <span class="hidden sm:inline">Semua proses di browser</span>
+                </div>
+            </section>
+
+            <!-- Panel hasil -->
+            <section class="flex flex-col overflow-hidden rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 shadow-sm">
+                <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 border-b border-gray-200 dark:border-gray-800 bg-gray-50/80 dark:bg-gray-950/40">
+                    <span class="flex items-center gap-2 min-w-0 text-[11px] font-bold uppercase tracking-wider text-gray-600 dark:text-gray-300">
+                        <span class="icon-[ri--file-code-line] text-sm text-amber-500"></span>
+                        <span>URI data</span>
+                    </span>
+                    <button type="button" id="copyButton"
+                            class="shrink-0 inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 text-[10px] font-bold text-gray-600 dark:text-gray-300 hover:text-indigo-600 dark:hover:text-indigo-400 hover:border-indigo-300 dark:hover:border-indigo-700 transition-colors cursor-pointer">
+                        <span class="icon-[ri--file-copy-line]"></span>
+                        <span>Salin</span>
+                    </button>
+                </div>
+
+                <textarea id="uriOutput" rows="8" readonly spellcheck="false" aria-label="URI data hasil"
+                          placeholder="URI Data akan muncul di sini selepas penukaran..."
+                          class="block w-full resize-y border-0 bg-amber-50/40 dark:bg-amber-950/10 p-4 font-mono text-[11px] sm:text-xs leading-relaxed text-amber-700 dark:text-amber-300 break-all placeholder:text-gray-400 focus:outline-none focus:ring-0"></textarea>
+
+                <div class="border-t border-gray-200 dark:border-gray-800 p-3">
+                    <div class="mb-2 flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-gray-600 dark:text-gray-300">
+                        <span class="icon-[ri--eye-line] text-sm text-emerald-500"></span>
+                        <span>Pratonton</span>
+                    </div>
+                    <div class="h-56 sm:h-64 overflow-hidden rounded-xl border border-gray-200 dark:border-gray-700 bg-white">
+                        <iframe id="previewIframe" srcdoc="" title="Pratonton HTML yang dijana" class="h-full w-full border-none bg-white"></iframe>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Aksi utama -->
+        <div class="flex flex-col sm:flex-row gap-2 sm:gap-3">
+            <button type="button" id="convertButton"
+                    class="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-bold shadow-sm shadow-indigo-600/25 transition-colors cursor-pointer">
+                <span class="icon-[ri--exchange-line] text-base"></span>
+                <span>Tukar &amp; jana URI data</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Kotak pesan (notifikasi salin) -->
+<div id="messageBox" class="fixed bottom-4 right-4 px-4 py-3 rounded-lg shadow-xl text-white opacity-0 transition-opacity duration-300 pointer-events-none z-50">
+    <!-- Pesan dimasukkan oleh JavaScript -->
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-
 <script>
-    // Global placeholder and label content
-    const placeholders = {
-        html: 'Masukkan kod HTML yang lengkap di sini (termasuk <html> dan <body>). Contoh:\n<html><body style="background: navy; color: white; padding: 20px;"><h1>Hello URI Data!</h1></body></html>',
-        markdown: `Masukkan sintaks Markdown di sini. Contoh:\n\n# Laporan Kemajuan\n\nTeks **tebal** dan _condong_.\n\n* Senarai Item 1\n* Senarai Item 2\n\n[Pautan ke Google](https://www.google.com)`
-    };
+    (function () {
+        const placeholders = {
+            html: 'Masukkan kod HTML yang lengkap di sini (termasuk <html> dan <body>). Contoh:\n<html><body style="background: navy; color: white; padding: 20px;"><h1>Hello URI Data!</h1></body></html>',
+            markdown: 'Masukkan sintaks Markdown di sini. Contoh:\n\n# Laporan Kemajuan\n\nTeks **tebal** dan _condong_.\n\n* Senarai Item 1\n* Senarai Item 2\n\n[Pautan ke Google](https://www.google.com)'
+        };
 
-    const labels = {
-        html: '1. Masukkan Kod HTML Anda',
-        markdown: '1. Masukkan Kod Markdown Anda'
-    };
-    
-    /**
-     * Fungsi utama untuk menukar kandungan (Markdown atau HTML) kepada URI data:text/html.
-     */
-    function convertContentToDataUri() {
-        const inputContentArea = document.getElementById('inputContent');
-        const uriOutput = document.getElementById('uriOutput');
-        const previewIframe = document.getElementById('previewIframe');
-        
-        // Dapatkan mod input yang dipilih
-        const mode = document.querySelector('input[name="inputMode"]:checked').value;
-        const content = inputContentArea.value.trim();
-        let finalHtmlContent;
+        const labels = {
+            html: 'Konten HTML',
+            markdown: 'Konten Markdown'
+        };
 
-        if (!content) {
-            uriOutput.value = `Sila masukkan kod ${mode.toUpperCase()}.`;
-            previewIframe.srcdoc = "";
-            return;
+        const $ = (id) => document.getElementById(id);
+
+        function showMessage(message, type) {
+            const messageBox = $('messageBox');
+            if (!messageBox) return;
+            messageBox.textContent = message;
+            messageBox.className = 'fixed bottom-4 right-4 px-4 py-3 rounded-lg shadow-xl text-white transition-opacity duration-300 pointer-events-none z-50 ' + (type === 'success' ? 'bg-emerald-600' : 'bg-rose-600');
+            messageBox.style.opacity = '1';
+            setTimeout(() => { messageBox.style.opacity = '0'; }, 3000);
         }
 
-        try {
-            if (mode === 'html') {
-                // HTML Mode: Gunakan kandungan HTML secara langsung
-                finalHtmlContent = content;
-            } else if (mode === 'markdown') {
-                // Markdown Mode: Tukar kepada HTML menggunakan Marked.js
-                const rawHtmlOutput = marked.parse(content);
-                
-                // Bungkus HTML yang dihasilkan dalam struktur dokumen HTML penuh dengan gaya asas
-                finalHtmlContent = `<style> body { font-family: sans-serif; padding: 15px; color: #333; background: #fff; } h1, h2, h3 { color: #2563eb; } pre, code { background: #eee; padding: 2px 4px; border-radius: 4px; }`;
-                finalHtmlContent += '</' + 'style>'
-                finalHtmlContent += rawHtmlOutput
+        function selectedMode() {
+            const checked = document.querySelector('input[name="inputMode"]:checked');
+            return checked ? checked.value : 'html';
+        }
+
+        function updateInputArea() {
+            const mode = selectedMode();
+            $('inputLabel').textContent = labels[mode];
+            $('inputContent').placeholder = placeholders[mode];
+            document.querySelectorAll('#modeSelector label').forEach((el) => {
+                const input = el.querySelector('input');
+                const active = input && input.value === mode;
+                el.className = active
+                    ? 'px-2.5 py-1 rounded-md text-[10px] font-bold cursor-pointer bg-white dark:bg-gray-900 text-indigo-600 dark:text-indigo-400 shadow-xs'
+                    : 'px-2.5 py-1 rounded-md text-[10px] font-bold cursor-pointer text-gray-500 dark:text-gray-400';
+            });
+        }
+
+        function convertContentToDataUri() {
+            const uriOutput = $('uriOutput');
+            const previewIframe = $('previewIframe');
+            const mode = selectedMode();
+            const content = $('inputContent').value.trim();
+            let finalHtmlContent;
+
+            if (!content) {
+                uriOutput.value = 'Sila masukkan kod ' + mode.toUpperCase() + '.';
+                previewIframe.srcdoc = '';
+                showMessage('Konten masih kosong.', 'error');
+                return;
             }
 
-            // Encode dan jana Data URI
-            const dataUri = 'data:text/html,' + encodeURIComponent(finalHtmlContent);
-            
-            uriOutput.value = dataUri;
-            previewIframe.srcdoc = finalHtmlContent;
+            try {
+                if (mode === 'markdown') {
+                    finalHtmlContent = '<style> body { font-family: sans-serif; padding: 15px; color: #333; background: #fff; } h1, h2, h3 { color: #2563eb; } pre, code { background: #eee; padding: 2px 4px; border-radius: 4px; }</style>';
+                    finalHtmlContent += marked.parse(content);
+                } else {
+                    finalHtmlContent = content;
+                }
 
-        } catch (error) {
-            uriOutput.value = `Ralat dalam penukaran: ${error.message}`;
-            previewIframe.srcdoc = "";
-        }
-    }
-
-    /**
-     * Mengemas kini label dan placeholder input berdasarkan mod yang dipilih.
-     */
-    function updateInputArea() {
-        const mode = document.querySelector('input[name="inputMode"]:checked').value;
-        document.getElementById('inputLabel').textContent = labels[mode];
-        document.getElementById('inputContent').placeholder = placeholders[mode];
-    }
-
-
-    /**
-     * Fungsi untuk menyalin kandungan output ke clipboard.
-     */
-    function copyToClipboard() {
-        const uriOutput = document.getElementById('uriOutput');
-
-        if (!uriOutput.value || uriOutput.value.startsWith("Sila masukkan")) {
-            showMessage("Tiada URI untuk disalin.", 'error');
-            return;
+                uriOutput.value = 'data:text/html,' + encodeURIComponent(finalHtmlContent);
+                previewIframe.srcdoc = finalHtmlContent;
+            } catch (error) {
+                uriOutput.value = 'Ralat dalam penukaran: ' + error.message;
+                previewIframe.srcdoc = '';
+                showMessage('Gagal menukar: ' + error.message, 'error');
+            }
         }
 
-        // Guna document.execCommand('copy') 
-        uriOutput.select();
-        uriOutput.setSelectionRange(0, 99999); 
-        
-        try {
-            document.execCommand('copy');
-            showMessage("URI data berjaya disalin!", 'success');
-        } catch (err) {
-            console.error('Gagal menyalin:', err);
-            showMessage("Gagal menyalin. Sila salin secara manual.", 'error');
+        function copyToClipboard() {
+            const uriOutput = $('uriOutput');
+            if (!uriOutput.value || uriOutput.value.startsWith('Sila masukkan')) {
+                showMessage('Tiada URI untuk disalin.', 'error');
+                return;
+            }
+
+            uriOutput.select();
+            uriOutput.setSelectionRange(0, 99999);
+            try {
+                document.execCommand('copy');
+                showMessage('URI data berjaya disalin!', 'success');
+            } catch (err) {
+                console.error('Gagal menyalin:', err);
+                showMessage('Gagal menyalin. Sila salin secara manual.', 'error');
+            }
         }
-    }
 
-    /**
-     * Fungsi untuk memaparkan mesej sementara.
-     */
-    function showMessage(message, type) {
-        const messageBox = document.getElementById('messageBox');
-        messageBox.textContent = message;
-        
-        // Menggunakan jenis ('success'/'error') untuk memilih kelas CSS
-        let classType = (type === 'success') ? 'success' : 'error';
-
-        messageBox.className = `message-box ${classType}`;
-        messageBox.style.opacity = '1';
-
-        setTimeout(() => {
-            messageBox.style.opacity = '0';
-        }, 3000);
-    }
-
-    // Jalankan fungsi penukaran apabila butang diklik dan sediakan event listener
-    window.onload = function() {
-        document.getElementById('convertButton').addEventListener('click', convertContentToDataUri);
-        document.getElementById('copyButton').addEventListener('click', copyToClipboard);
-
-        // Set initial state and setup listeners for mode change
-        document.querySelectorAll('input[name="inputMode"]').forEach(radio => {
-            radio.addEventListener('change', updateInputArea);
+        window.addEventListener('load', function () {
+            $('convertButton').addEventListener('click', convertContentToDataUri);
+            $('copyButton').addEventListener('click', copyToClipboard);
+            document.querySelectorAll('input[name="inputMode"]').forEach((radio) => {
+                radio.addEventListener('change', updateInputArea);
+            });
+            updateInputArea();
         });
-        updateInputArea(); // Tetapkan label dan placeholder awal (default: HTML)
-    };
+    })();
 </script>
 
-<div class="max-w-5xl mx-auto">
-<br>
-<!-- Bahagian Input Kandungan -->
-<div class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 mb-8">
-
-<!-- Pemilih Mod -->
-<div id="modeSelector" class="mb-4 flex items-center gap-4">
-<span class="font-medium text-gray-900 dark:text-white">Pilih Mod Input:</span>
-<div class="flex items-center gap-2">
-    <input type="radio" id="modeHtml" name="inputMode" value="html" checked class="text-indigo-600 focus:ring-indigo-500">
-    <label for="modeHtml" class="text-gray-700 dark:text-gray-300 cursor-pointer">HTML</label>
-</div>
-
-<div class="flex items-center gap-2">
-    <input type="radio" id="modeMarkdown" name="inputMode" value="markdown" class="text-indigo-600 focus:ring-indigo-500">
-    <label for="modeMarkdown" class="text-gray-700 dark:text-gray-300 cursor-pointer">Markdown</label>
-</div>
-</div>
-
-<label id="inputLabel" for="inputContent" class="block text-lg font-medium text-indigo-600 dark:text-indigo-400 mb-3">
-<!-- Label akan dikemas kini oleh JS -->
-</label>
-<textarea 
-id="inputContent" 
-rows="10" 
-placeholder="Placeholder akan dikemas kini oleh JS"
-class="w-full p-4 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl text-gray-900 dark:text-white text-sm min-h-[10rem] focus:ring-2 focus:ring-indigo-500 outline-none transition-all resize-y"
-></textarea>
-</div>
-
-<!-- Bahagian Butang -->
-<div class="flex justify-center mb-8">
-<button 
-id="convertButton"
-class="px-8 py-3 bg-indigo-600 text-white font-bold rounded-full shadow-lg hover:bg-indigo-700 hover:scale-105 transition-all transform active:scale-95"
->
-Tukar & Jana URI Data
-</button>
-</div>
-
-<!-- Bahagian Output URI Data & Pratonton -->
-<div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-
-<div class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700">
-<label for="uriOutput" class="block text-lg font-medium text-amber-500 dark:text-amber-400 mb-3">
-2. URI Data Dihasilkan (`data:text/html,...`)
-</label>
-<textarea 
-id="uriOutput" 
-rows="10" 
-readonly 
-placeholder="URI Data akan muncul di sini selepas penukaran..."
-class="w-full p-4 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl text-amber-600 dark:text-amber-400 font-mono text-xs min-h-[10rem] focus:ring-2 focus:ring-amber-500 outline-none transition-all resize-y break-all"
-></textarea>
-
-<div class="mt-4 flex justify-end">
-<button 
-id="copyButton"
-class="inline-flex items-center px-5 py-2 bg-amber-500 text-white font-semibold rounded-lg shadow-md hover:bg-amber-600 transition-colors"
->
-<!-- Ikon Salin (Inline SVG) -->
-<svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v2"></path></svg>
-Salin ke Clipboard
-</button>
-</div>
-</div>
-
-<!-- Bahagian Pratonton -->
-<div class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700">
-<h3 class="text-lg font-medium text-emerald-600 dark:text-emerald-400 mb-3">
-3. Pratonton Kandungan
-</h3>
-<div class="w-full h-80 bg-white border-4 border-emerald-500 rounded-xl overflow-hidden shadow-inner p-1">
-<iframe 
-id="previewIframe" 
-srcdoc="" 
-title="Pratonton HTML yang dijana"
-class="w-full h-full border-none bg-white"
-></iframe>
-</div>
-<p class="text-gray-500 dark:text-gray-400 mt-2 text-xs">
-Ini memaparkan hasil penukaran yang dimuatkan sebagai dokumen HTML.
-</p>
-</div>
-</div>
-
-</div>
-
-<!-- Kotak Mesej (Untuk Notifikasi Salin) -->
-<div id="messageBox" class="fixed bottom-4 right-4 px-4 py-3 rounded-lg shadow-xl text-white opacity-0 transition-opacity duration-300 pointer-events-none z-50">
-<!-- Mesej akan dimasukkan di sini oleh JavaScript -->
-</div>
+{{< /rawhtml >}}

@@ -7,89 +7,150 @@ categories:
   - "Web"
 ---
 
-<div class="max-w-4xl mx-auto mt-6 space-y-6">
+{{< rawhtml >}}
+{{< tool-header >}}
+<div class="w-full px-4 sm:px-6 lg:px-8 py-5 sm:py-7" x-data="urlCodec()">
+    <div class="mx-auto max-w-6xl space-y-4">
 
-<!-- Input Section -->
-<div class="flex flex-col gap-2">
-<label for="input" class="font-bold text-gray-700 dark:text-gray-300 flex items-center gap-2">
-<i class="icon-[ri--input-method-line]"></i> Input
-</label>
-<textarea id="input" rows="6" class="w-full p-4 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-indigo-500 outline-none transition-colors resize-y shadow-sm" placeholder="Masukkan teks atau URL yang ingin diolah di sini..."></textarea>
-</div>
+        <!-- Petunjuk singkat -->
+        <p class="flex items-start gap-2 rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-900/60 px-3.5 py-2.5 text-[11px] sm:text-xs leading-relaxed text-gray-600 dark:text-gray-400">
+            <span class="icon-[ri--information-line] text-sm text-indigo-500 shrink-0 mt-px"></span>
+            <span>Tulis atau tempel teks di kiri, lalu pilih <strong class="text-gray-800 dark:text-gray-200">Encode</strong> untuk mengubahnya jadi format URL, atau <strong class="text-gray-800 dark:text-gray-200">Decode</strong> untuk mengembalikannya.</span>
+        </p>
 
-<!-- Action Buttons -->
-<div class="flex flex-wrap gap-3 justify-center sm:justify-start">
-<button id="encodeBtn" class="px-6 py-2.5 bg-indigo-600 text-white font-bold rounded-lg hover:bg-indigo-700 transition-all shadow-sm active:scale-95 flex items-center gap-2">
-<i class="icon-[ri--link-m]"></i> Encode
-</button>
-<button id="decodeBtn" class="px-6 py-2.5 bg-emerald-600 text-white font-bold rounded-lg hover:bg-emerald-700 transition-all shadow-sm active:scale-95 flex items-center gap-2">
-<i class="icon-[ri--link-unlink-m]"></i> Decode
-</button>
-<button id="clearBtn" class="px-6 py-2.5 bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 font-medium rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors active:scale-95 flex items-center gap-2 border border-gray-200 dark:border-gray-700">
-<i class="icon-[ri--delete-bin-line]"></i> Bersihkan
-</button>
-</div>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 items-start">
 
-<!-- Output Section -->
-<div class="flex flex-col gap-2">
-<div class="flex justify-between items-center">
-<label for="output" class="font-bold text-gray-700 dark:text-gray-300 flex items-center gap-2">
-<i class="icon-[ri--terminal-box-line]"></i> Output
-</label>
-<button id="copyBtn" class="text-xs px-3 py-1.5 bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors flex items-center gap-1 border border-gray-200 dark:border-gray-700">
-<i class="icon-[ri--file-copy-line]"></i> Salin
-</button>
-</div>
-<textarea id="output" rows="6" readonly class="w-full p-4 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-white focus:ring-2 focus:ring-indigo-500 outline-none transition-colors resize-y font-mono text-sm shadow-inner" placeholder="Hasil akan muncul di sini..."></textarea>
-</div>
+            <!-- Panel input -->
+            <section class="flex flex-col overflow-hidden rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 shadow-sm">
+                <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 border-b border-gray-200 dark:border-gray-800 bg-gray-50/80 dark:bg-gray-950/40">
+                    <span class="flex items-center gap-2 min-w-0 text-[11px] font-bold uppercase tracking-wider text-gray-600 dark:text-gray-300">
+                        <span class="icon-[ri--input-method-line] text-sm text-indigo-500"></span>
+                        <span>Teks asli</span>
+                    </span>
+                    <span class="flex items-center gap-1.5 shrink-0">
+                        <button type="button" @click="paste()"
+                                class="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 text-[10px] font-bold text-gray-600 dark:text-gray-300 hover:text-indigo-600 dark:hover:text-indigo-400 hover:border-indigo-300 dark:hover:border-indigo-700 transition-colors cursor-pointer">
+                            <span class="icon-[ri--clipboard-line]"></span>
+                            <span>Tempel</span>
+                        </button>
+                        <button type="button" x-show="input" x-cloak @click="input = ''"
+                                class="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 text-[10px] font-bold text-gray-500 dark:text-gray-400 hover:text-red-600 dark:hover:text-red-400 hover:border-red-300 dark:hover:border-red-800 transition-colors cursor-pointer">
+                            <span class="icon-[ri--delete-bin-line]"></span>
+                            <span>Bersihkan</span>
+                        </button>
+                    </span>
+                </div>
 
+                <textarea x-model="input" rows="10" spellcheck="false" aria-label="Teks asli"
+                          placeholder="https://contoh.com/halaman?q=halo dunia"
+                          class="block w-full resize-y border-0 bg-transparent p-4 font-mono text-xs sm:text-sm leading-relaxed text-gray-800 dark:text-gray-200 placeholder:text-gray-400 focus:outline-none focus:ring-0"></textarea>
+
+                <div class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 border-t border-gray-200 dark:border-gray-800 text-[10px] text-gray-400">
+                    <span x-text="input.length + ' karakter'"></span>
+                    <span class="hidden sm:inline">Baris baru ikut dikodekan</span>
+                </div>
+            </section>
+
+            <!-- Panel hasil -->
+            <section class="flex flex-col overflow-hidden rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 shadow-sm">
+                <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 border-b border-gray-200 dark:border-gray-800 bg-gray-50/80 dark:bg-gray-950/40">
+                    <span class="flex items-center gap-2 min-w-0 text-[11px] font-bold uppercase tracking-wider text-gray-600 dark:text-gray-300">
+                        <span class="icon-[ri--terminal-box-line] text-sm text-emerald-500"></span>
+                        <span x-text="mode === 'decoded' ? 'Hasil decode' : 'Hasil encode'"></span>
+                    </span>
+                    <span class="flex items-center gap-1.5 shrink-0">
+                        <button type="button" x-show="output" x-cloak @click="copy()"
+                                class="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 text-[10px] font-bold transition-colors cursor-pointer"
+                                :class="copied ? 'text-emerald-600 dark:text-emerald-400 border-emerald-300 dark:border-emerald-800' : 'text-gray-600 dark:text-gray-300 hover:text-indigo-600 dark:hover:text-indigo-400 hover:border-indigo-300 dark:hover:border-indigo-700'">
+                            <span :class="copied ? 'icon-[ri--check-line]' : 'icon-[ri--file-copy-line]'"></span>
+                            <span x-text="copied ? 'Tersalin' : 'Salin'"></span>
+                        </button>
+                    </span>
+                </div>
+
+                <textarea :value="output" readonly rows="10" spellcheck="false" aria-label="Hasil"
+                          placeholder="Hasil akan muncul di sini..."
+                          class="block w-full resize-y border-0 bg-gray-50/60 dark:bg-gray-950/30 p-4 font-mono text-xs sm:text-sm leading-relaxed text-gray-800 dark:text-gray-200 placeholder:text-gray-400 focus:outline-none focus:ring-0"></textarea>
+
+                <div class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 border-t border-gray-200 dark:border-gray-800 text-[10px] text-gray-400">
+                    <span x-text="output ? output.length + ' karakter' : 'Belum ada hasil'"></span>
+                    <span x-show="error" x-cloak class="font-semibold text-rose-600 dark:text-rose-400" x-text="error"></span>
+                </div>
+            </section>
+        </div>
+
+        <!-- Aksi utama -->
+        <div class="flex flex-col sm:flex-row gap-2 sm:gap-3">
+            <button type="button" @click="run('encode')"
+                    class="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-bold shadow-sm shadow-indigo-600/25 transition-colors cursor-pointer">
+                <span class="icon-[ri--link-m] text-base"></span>
+                <span>Encode</span>
+            </button>
+            <button type="button" @click="run('decode')"
+                    class="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold shadow-sm shadow-emerald-600/25 transition-colors cursor-pointer">
+                <span class="icon-[ri--link-unlink-m] text-base"></span>
+                <span>Decode</span>
+            </button>
+            <button type="button" @click="swap()" :disabled="!output"
+                    class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-700 dark:text-gray-200 text-xs sm:text-sm font-bold hover:border-indigo-300 dark:hover:border-indigo-700 hover:text-indigo-600 dark:hover:text-indigo-400 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer">
+                <span class="icon-[ri--arrow-up-down-line] text-base"></span>
+                <span>Pakai hasil</span>
+            </button>
+        </div>
+    </div>
 </div>
 
 <script>
-(function() {
-    const input = document.getElementById('input');
-    const output = document.getElementById('output');
-    const encodeBtn = document.getElementById('encodeBtn');
-    const decodeBtn = document.getElementById('decodeBtn');
-    const clearBtn = document.getElementById('clearBtn');
-    const copyBtn = document.getElementById('copyBtn');
+function urlCodec() {
+    return {
+        input: '',
+        output: '',
+        mode: 'encoded',
+        error: '',
+        copied: false,
 
-    function encode() {
-        try {
-            output.value = encodeURIComponent(input.value);
-        } catch (e) {
-            output.value = "Error: " + e.message;
-        }
-    }
+        run(kind) {
+            this.error = '';
+            this.mode = kind === 'decode' ? 'decoded' : 'encoded';
+            try {
+                this.output = kind === 'decode'
+                    ? decodeURIComponent(this.input)
+                    : encodeURIComponent(this.input);
+            } catch (e) {
+                this.output = '';
+                this.error = kind === 'decode'
+                    ? 'Format URI tidak valid (Malformed URI sequence)'
+                    : 'Teks tidak bisa dikodekan: ' + e.message;
+            }
+        },
 
-    function decode() {
-        try {
-            output.value = decodeURIComponent(input.value);
-        } catch (e) {
-            output.value = "Error: Format URI tidak valid (Malformed URI sequence)";
-        }
-    }
+        swap() {
+            if (!this.output) return;
+            this.input = this.output;
+            this.output = '';
+            this.error = '';
+        },
 
-    encodeBtn.addEventListener('click', encode);
-    decodeBtn.addEventListener('click', decode);
+        async paste() {
+            try {
+                this.input = (await navigator.clipboard.readText()).trim();
+            } catch (e) {
+                alert('Tidak dapat mengakses clipboard. Pastikan browser mengizinkan akses clipboard atau gunakan Ctrl+V.');
+            }
+        },
 
-    clearBtn.addEventListener('click', () => {
-        input.value = '';
-        output.value = '';
-        input.focus();
-    });
-
-    copyBtn.addEventListener('click', () => {
-        if (!output.value) return;
-        navigator.clipboard.writeText(output.value).then(() => {
-            const originalHTML = copyBtn.innerHTML;
-            copyBtn.innerHTML = '<i class="icon-[ri--check-line]"></i> Tersalin';
-            copyBtn.classList.add('text-emerald-600', 'dark:text-emerald-400');
-            setTimeout(() => {
-                copyBtn.innerHTML = originalHTML;
-                copyBtn.classList.remove('text-emerald-600', 'dark:text-emerald-400');
-            }, 2000);
-        });
-    });
-})();
+        async copy() {
+            if (!this.output) return;
+            try {
+                await navigator.clipboard.writeText(this.output);
+                this.copied = true;
+                setTimeout(() => { this.copied = false; }, 2000);
+            } catch (e) {
+                alert('Gagal menyalin. Blok teks hasil lalu tekan Ctrl+C.');
+            }
+        },
+    };
+}
 </script>
+
+{{< /rawhtml >}}

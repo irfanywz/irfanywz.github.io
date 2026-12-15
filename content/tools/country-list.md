@@ -5,10 +5,102 @@ description: "Daftar lengkap negara yang ada didunia."
 icon: "icon-[ri--earth-line]"
 ---
 
-<script src="https://cdn.jsdelivr.net/npm/twemoji@14.0.2/dist/twemoji.min.js" crossorigin="anonymous"></script>
+{{< rawhtml >}}
+{{< tool-header >}}
+<script src="https://cdn.jsdelivr.net/npm/twemoji@14.0.2/dist/twemoji.min.js" crossorigin="anonymous">
 
-<div x-data="countryList()" x-init="init()" class="max-w-6xl mx-auto mt-6"> <div class="flex flex-col sm:flex-row gap-4 mb-8"> <div class="relative flex-grow"> <span class="absolute inset-y-0 left-0 flex items-center pl-3"> <i class="icon-[ri--search-line] text-gray-400"></i> </span> <input type="text" x-model.debounce.300ms="searchTerm" placeholder="Search by name, code, currency, or phone code..." class="w-full pl-10 pr-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-indigo-500 outline-none transition-colors"> </div> <div class="relative"> <select x-model="sortOrder" class="w-full sm:w-auto appearance-none px-4 py-3 pr-10 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-indigo-500 outline-none transition-colors"> <option value="name-asc">Alphabetical (A-Z)</option> <option value="name-desc">Alphabetical (Z-A)</option> <option value="continent">Continent</option> </select> <span class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none"> <i class="icon-[ri--arrow-down-s-line] text-gray-400"></i> </span> </div> </div> <div id="countries-container"> <template x-if="filteredCountries.length === 0"> <div class="text-center text-gray-500 dark:text-gray-400 py-16"> <i class="icon-[ri--find-replace-line] text-4xl mb-4 text-gray-400"></i> <p class="font-semibold">No countries found.</p> </div> </template> <template x-for="group in Object.keys(groupedCountries())" :key="group"> <div> <h2 class="text-2xl font-bold text-gray-800 dark:text-gray-200 my-6 border-l-4 border-indigo-500 pl-4" x-text="group"></h2> <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4"> <template x-for="country in groupedCountries()[group]" :key="country.code"> <div @click="openModal(country)" class="group bg-white dark:bg-gray-800 p-4 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm hover:shadow-md hover:border-indigo-300 dark:hover:border-indigo-700 transition-all duration-300 hover:-translate-y-1 cursor-pointer flex items-center gap-4"> <span class="flag-container text-3xl w-8 h-8 flex-shrink-0 flex items-center justify-center"></span> <div class="flex-grow min-w-0"> <p class="font-bold text-gray-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors truncate" x-text="country.name"></p> <div class="flex items-center gap-2 mt-1"> <span class="text-xs font-mono bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 px-1.5 py-0.5 rounded" x-text="country.code"></span> <span class="text-xs font-mono bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 px-1.5 py-0.5 rounded" x-text="country.currency"></span> </div> </div> </div> </template> </div> </div> </template> </div> <div x-show="isModalOpen" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" x-transition:leave="transition ease-in duration-200" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" @keydown.escape.window="closeModal()" class="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4" style="display: none;"> <div @click.outside="closeModal()" x-show="isModalOpen" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 scale-95" x-transition:enter-end="opacity-100 scale-100" x-transition:leave="transition ease-in duration-200" x-transition:leave-start="opacity-100 scale-100" x-transition:leave-end="opacity-0 scale-95" class="relative bg-white dark:bg-gray-800 rounded-2xl shadow-xl w-full max-w-md p-6 border border-gray-200 dark:border-gray-700"> <button @click="closeModal()" class="absolute top-3 right-3 p-2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"> <i class="icon-[ri--close-line] text-xl"></i> </button> <div x-if="selectedCountry"> <div class="flex items-center gap-4 mb-6"> <span id="modal-flag" class="text-5xl w-12 h-12 flex-shrink-0 flex items-center justify-center"></span> <div> <h3 class="text-2xl font-bold text-gray-900 dark:text-white" x-text="selectedCountry.name"></h3> <p class="text-gray-500 dark:text-gray-400" x-text="selectedCountry.continent"></p> </div> </div> <div class="space-y-3 text-gray-700 dark:text-gray-300"> <p><strong>Capital:</strong> <span x-text="selectedCountry.capital"></span></p> <p><strong>Phone Code:</strong> <span class="font-mono" x-text="selectedCountry.phone"></span></p> <p><strong>Currency:</strong> <span x-text="`${selectedCountry.currencyName} (${selectedCountry.currencySymbol})`"></span></p> </div> <div class="mt-6 pt-6 border-t border-gray-100 dark:border-gray-700"> <a :href="`https://www.google.com/maps/place/${encodeURIComponent(selectedCountry.gmaps)}`" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white font-semibold rounded-lg hover:bg-indigo-700 transition-colors shadow-sm"> <i class="icon-[ri--map-pin-line]"></i> View on Google Maps </a> </div> </div> </div> </div> </div>
+</script>
+<div x-data="countryList()" x-init="init()" class="w-full px-4 sm:px-6 lg:px-8 py-5 sm:py-7">
+    <div class="mx-auto max-w-7xl space-y-4">
 
+        <!-- Panel pencarian & urutan -->
+        <div class="rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 shadow-sm p-3 sm:p-4">
+            <div class="flex flex-col sm:flex-row gap-3">
+                <div class="relative flex-grow">
+                    <span class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+                        <span class="icon-[ri--search-line] text-gray-400"></span>
+                    </span>
+                    <input type="text" x-model.debounce.300ms="searchTerm" aria-label="Cari negara"
+                           placeholder="Cari nama, kode, mata uang, atau kode telepon..."
+                           class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-950/60 text-xs sm:text-sm text-gray-900 dark:text-white placeholder:text-gray-400 focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none transition-colors">
+                </div>
+                <div class="relative sm:w-56 shrink-0">
+                    <select x-model="sortOrder" aria-label="Urutkan negara"
+                            class="w-full appearance-none pl-3.5 pr-10 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-950/60 text-xs sm:text-sm text-gray-900 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none transition-colors cursor-pointer">
+                        <option value="name-asc">Urut A-Z</option>
+                        <option value="name-desc">Urut Z-A</option>
+                        <option value="continent">Kelompok benua</option>
+                    </select>
+                    <span class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+                        <span class="icon-[ri--arrow-down-s-line] text-gray-400"></span>
+                    </span>
+                </div>
+            </div>
+        </div>
+    <div id="countries-container">
+        <template x-if="filteredCountries.length === 0">
+            <div class="text-center text-gray-500 dark:text-gray-400 py-16">
+<i class="icon-[ri--find-replace-line] text-4xl mb-4 text-gray-400"></i>
+                <p class="font-semibold">
+No countries found.
+                </p>
+            </div>
+        </template>
+        <template x-for="group in Object.keys(groupedCountries())" :key="group">
+            <div>
+                <h2 class="text-2xl font-bold text-gray-800 dark:text-gray-200 my-6 border-l-4 border-indigo-500 pl-4" x-text="group">
+                </h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                    <template x-for="country in groupedCountries()[group]" :key="country.code">
+                        <div @click="openModal(country)" class="group bg-white dark:bg-gray-800 p-4 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm hover:shadow-md hover:border-indigo-300 dark:hover:border-indigo-700 transition-all duration-300 hover:-translate-y-1 cursor-pointer flex items-center gap-4">
+<span class="flag-container text-3xl w-8 h-8 flex-shrink-0 flex items-center justify-center"></span>
+                            <div class="flex-grow min-w-0">
+                                <p class="font-bold text-gray-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors truncate" x-text="country.name">
+                                </p>
+                                <div class="flex items-center gap-2 mt-1">
+<span class="text-xs font-mono bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 px-1.5 py-0.5 rounded" x-text="country.code"></span> <span class="text-xs font-mono bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 px-1.5 py-0.5 rounded" x-text="country.currency"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+            </div>
+        </template>
+    </div>
+    <div x-show="isModalOpen" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" x-transition:leave="transition ease-in duration-200" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" @keydown.escape.window="closeModal()" class="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4" style="display: none;">
+        <div @click.outside="closeModal()" x-show="isModalOpen" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 scale-95" x-transition:enter-end="opacity-100 scale-100" x-transition:leave="transition ease-in duration-200" x-transition:leave-start="opacity-100 scale-100" x-transition:leave-end="opacity-0 scale-95" class="relative bg-white dark:bg-gray-800 rounded-2xl shadow-xl w-full max-w-md p-6 border border-gray-200 dark:border-gray-700">
+            <button @click="closeModal()" class="absolute top-3 right-3 p-2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
+<i class="icon-[ri--close-line] text-xl"></i>
+            </button>
+            <div x-if="selectedCountry">
+                <div class="flex items-center gap-4 mb-6">
+<span id="modal-flag" class="text-5xl w-12 h-12 flex-shrink-0 flex items-center justify-center"></span>
+                    <div>
+                        <h3 class="text-2xl font-bold text-gray-900 dark:text-white" x-text="selectedCountry.name">
+                        </h3>
+                        <p class="text-gray-500 dark:text-gray-400" x-text="selectedCountry.continent">
+                        </p>
+                    </div>
+                </div>
+                <div class="space-y-3 text-gray-700 dark:text-gray-300">
+                    <p>
+<strong>Capital:</strong> <span x-text="selectedCountry.capital"></span>
+                    </p>
+                    <p>
+<strong>Phone Code:</strong> <span class="font-mono" x-text="selectedCountry.phone"></span>
+                    </p>
+                    <p>
+<strong>Currency:</strong> <span x-text="`${selectedCountry.currencyName} (${selectedCountry.currencySymbol})`"></span>
+                    </p>
+                </div>
+                <div class="mt-6 pt-6 border-t border-gray-100 dark:border-gray-700">
+<a :href="`https://www.google.com/maps/place/${encodeURIComponent(selectedCountry.gmaps)}`" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white font-semibold rounded-lg hover:bg-indigo-700 transition-colors shadow-sm"> <i class="icon-[ri--map-pin-line]"></i> View on Google Maps </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    </div>
+</div>
 <script>
 document.addEventListener('alpine:init', () => {
     Alpine.data('countryList', () => ({
@@ -333,3 +425,5 @@ document.addEventListener('alpine:init', () => {
     }));
 });
 </script>
+
+{{< /rawhtml >}}

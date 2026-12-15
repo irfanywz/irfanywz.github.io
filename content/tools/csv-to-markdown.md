@@ -7,52 +7,80 @@ categories:
   - "Konten"
 ---
 
-<div x-data="csvMarkdownTool()" class="max-w-4xl mx-auto my-8 px-4 sm:px-6">
+{{< rawhtml >}}
+{{< tool-header >}}
+<div x-data="csvMarkdownTool()" class="w-full px-4 sm:px-6 lg:px-8 py-5 sm:py-7">
+    <div class="mx-auto max-w-6xl space-y-4">
 
-<div class="flex flex-col gap-6 p-6 sm:p-8 rounded-3xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 shadow-sm">
+        <!-- Petunjuk singkat -->
+        <p class="flex items-start gap-2 rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-900/60 px-3.5 py-2.5 text-[11px] sm:text-xs leading-relaxed text-gray-600 dark:text-gray-400">
+            <span class="icon-[ri--information-line] text-sm text-indigo-500 shrink-0 mt-px"></span>
+            <span>Tempel data CSV di kiri — baris pertama dibaca sebagai judul kolom. Tabel Markdown langsung terbentuk di kanan.</span>
+        </p>
 
-<!-- Input CSV -->
-<div class="flex flex-col gap-2">
-<div class="flex items-center justify-between">
-<label for="csvInput" class="block font-bold text-xs sm:text-sm text-gray-700 dark:text-gray-300">Data CSV</label>
-<button @click="loadSample()" type="button" class="text-xs text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer">
-Muat Contoh Data
-</button>
-</div>
-<textarea x-model="csvInput" @input="convert()" placeholder="Contoh:&#10;Nama, Usia, Kota&#10;Andi, 25, Jakarta&#10;Budi, 30, Bandung" rows="6" class="w-full p-4 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-white text-xs sm:text-sm focus:ring-2 focus:ring-indigo-500 outline-none transition-colors font-mono resize-y"></textarea>
-</div>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 items-start">
 
-<!-- Pengaturan Tambahan -->
-<div class="flex flex-wrap items-center gap-6 py-2 border-y border-gray-100 dark:border-gray-800">
-<span class="font-bold text-xs sm:text-sm text-gray-700 dark:text-gray-300">Penyelarasan (Alignment):</span>
-<div class="flex items-center gap-4">
-<label class="flex items-center gap-2 text-xs sm:text-sm text-gray-600 dark:text-gray-400 cursor-pointer">
-<input type="radio" value="left" x-model="alignment" @change="convert()" class="text-indigo-600 focus:ring-indigo-500"> Kiri
-</label>
-<label class="flex items-center gap-2 text-xs sm:text-sm text-gray-600 dark:text-gray-400 cursor-pointer">
-<input type="radio" value="center" x-model="alignment" @change="convert()" class="text-indigo-600 focus:ring-indigo-500"> Tengah
-</label>
-<label class="flex items-center gap-2 text-xs sm:text-sm text-gray-600 dark:text-gray-400 cursor-pointer">
-<input type="radio" value="right" x-model="alignment" @change="convert()" class="text-indigo-600 focus:ring-indigo-500"> Kanan
-</label>
-</div>
-</div>
+            <!-- Panel input -->
+            <section class="flex flex-col overflow-hidden rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 shadow-sm">
+                <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 border-b border-gray-200 dark:border-gray-800 bg-gray-50/80 dark:bg-gray-950/40">
+                    <span class="flex items-center gap-2 min-w-0 text-[11px] font-bold uppercase tracking-wider text-gray-600 dark:text-gray-300">
+                        <span class="icon-[ri--file-text-line] text-sm text-indigo-500"></span>
+                        <span>Data CSV</span>
+                    </span>
+                    <button type="button" @click="loadSample()"
+                            class="shrink-0 inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 text-[10px] font-bold text-gray-600 dark:text-gray-300 hover:text-indigo-600 dark:hover:text-indigo-400 hover:border-indigo-300 dark:hover:border-indigo-700 transition-colors cursor-pointer">
+                        <span class="icon-[ri--magic-line]"></span>
+                        <span>Contoh</span>
+                    </button>
+                </div>
 
-<!-- Hasil Markdown -->
-<div class="flex flex-col gap-2">
-<label class="block font-bold text-xs sm:text-sm text-gray-700 dark:text-gray-300">Hasil Tabel Markdown</label>
-<textarea readonly rows="6" x-model="markdownOutput" aria-label="Hasil Markdown" class="w-full p-4 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-white font-mono text-xs sm:text-sm min-h-[140px] resize-y focus:ring-2 focus:ring-indigo-500 outline-none transition-colors"></textarea>
+                <textarea x-model="csvInput" @input="convert()" spellcheck="false" rows="12"
+                          aria-label="Data CSV"
+                          placeholder="Nama, Usia, Kota&#10;Andi, 25, Jakarta&#10;Budi, 30, Bandung"
+                          class="block w-full resize-y border-0 bg-transparent p-4 font-mono text-xs sm:text-sm leading-relaxed text-gray-800 dark:text-gray-200 placeholder:text-gray-400 focus:outline-none focus:ring-0"></textarea>
 
-<div class="flex flex-col sm:flex-row sm:items-center gap-3 pt-2">
-<button @click="copyToClipboard()" type="button" class="px-5 py-3 rounded-xl bg-emerald-600 text-white font-semibold text-xs sm:text-sm hover:bg-emerald-700 transition shadow-sm active:scale-95 cursor-pointer text-center">
-Salin Markdown
-</button>
-<span x-text="copyStatus" class="text-xs sm:text-sm text-emerald-600 dark:text-emerald-400 font-semibold min-h-[1.2em] flex items-center"></span>
-</div>
-</div>
+                <div class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 border-t border-gray-200 dark:border-gray-800">
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">Penyelarasan kolom</span>
+                    <div class="flex items-center gap-1">
+                        <template x-for="opt in [{ id: 'left', label: 'Kiri' }, { id: 'center', label: 'Tengah' }, { id: 'right', label: 'Kanan' }]" :key="opt.id">
+                            <button type="button" @click="alignment = opt.id; convert()"
+                                    :aria-pressed="alignment === opt.id ? 'true' : 'false'"
+                                    class="px-2.5 py-1 rounded-lg text-[10px] font-bold border transition-colors cursor-pointer"
+                                    :class="alignment === opt.id
+                                        ? 'bg-indigo-50 dark:bg-indigo-950/60 border-indigo-300 dark:border-indigo-700 text-indigo-600 dark:text-indigo-400'
+                                        : 'bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-700 text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200'"
+                                    x-text="opt.label"></button>
+                        </template>
+                    </div>
+                </div>
+            </section>
 
-</div>
+            <!-- Panel hasil -->
+            <section class="flex flex-col overflow-hidden rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 shadow-sm">
+                <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 border-b border-gray-200 dark:border-gray-800 bg-gray-50/80 dark:bg-gray-950/40">
+                    <span class="flex items-center gap-2 min-w-0 text-[11px] font-bold uppercase tracking-wider text-gray-600 dark:text-gray-300">
+                        <span class="icon-[ri--markdown-line] text-sm text-emerald-500"></span>
+                        <span>Tabel Markdown</span>
+                    </span>
+                    <button type="button" @click="copyToClipboard()" :disabled="!markdownOutput"
+                            class="shrink-0 inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 text-[10px] font-bold text-gray-600 dark:text-gray-300 hover:text-indigo-600 dark:hover:text-indigo-400 hover:border-indigo-300 dark:hover:border-indigo-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer">
+                        <span class="icon-[ri--file-copy-line]"></span>
+                        <span>Salin</span>
+                    </button>
+                </div>
 
+                <textarea readonly x-model="markdownOutput" spellcheck="false" rows="12"
+                          aria-label="Hasil tabel Markdown"
+                          placeholder="| Nama | Usia | Kota |&#10;| --- | --- | --- |"
+                          class="block w-full flex-grow resize-y border-0 bg-gray-50/60 dark:bg-gray-950/30 p-4 font-mono text-xs sm:text-sm leading-relaxed text-gray-800 dark:text-gray-200 placeholder:text-gray-400 focus:outline-none focus:ring-0"></textarea>
+
+                <div class="flex items-center justify-between gap-2 px-3.5 py-2 border-t border-gray-200 dark:border-gray-800 text-[10px]">
+                    <span x-show="copyStatus" x-cloak class="font-semibold text-emerald-600 dark:text-emerald-400" x-text="copyStatus"></span>
+                    <span x-show="!copyStatus" class="text-gray-400" x-text="markdownOutput ? markdownOutput.split('\n').length + ' baris' : 'Belum ada hasil'"></span>
+                </div>
+            </section>
+        </div>
+    </div>
 </div>
 
 <script>
@@ -70,17 +98,17 @@ document.addEventListener('alpine:init', () => {
 
         // Parser CSV sederhana yang menangani tanda kutip (quotes)
         parseCSV(text) {
-            let lines = text.split(/\r\n|\n/);
-            let result = [];
-            
+            const lines = text.split(/\r\n|\n/);
+            const result = [];
+
             for (let i = 0; i < lines.length; i++) {
                 if (!lines[i].trim()) continue;
-                let row = [];
+                const row = [];
                 let insideQuote = false;
                 let entry = '';
-                
+
                 for (let j = 0; j < lines[i].length; j++) {
-                    let char = lines[i][j];
+                    const char = lines[i][j];
                     if (char === '"') {
                         insideQuote = !insideQuote;
                     } else if (char === ',' && !insideQuote) {
@@ -102,31 +130,28 @@ document.addEventListener('alpine:init', () => {
                 return;
             }
 
-            let rows = this.parseCSV(this.csvInput);
+            const rows = this.parseCSV(this.csvInput);
             if (rows.length === 0) {
                 this.markdownOutput = '';
                 return;
             }
 
-            let headers = rows[0];
-            let dataRows = rows.slice(1);
+            const headers = rows[0];
+            const dataRows = rows.slice(1);
 
             // Buat baris pemisah berdasarkan alignment
-            let delimiter = headers.map(() => {
+            const delimiter = headers.map(() => {
                 if (this.alignment === 'center') return ':---:';
                 if (this.alignment === 'right') return '---:';
-                return '---'; // default left
+                return '---';
             });
 
-            let mdLines = [];
+            const mdLines = [];
             mdLines.push('| ' + headers.join(' | ') + ' |');
             mdLines.push('| ' + delimiter.join(' | ') + ' |');
 
-            dataRows.forEach(row => {
-                // Pastikan jumlah kolom sinkron dengan header
-                while (row.length < headers.length) {
-                    row.push('');
-                }
+            dataRows.forEach((row) => {
+                while (row.length < headers.length) row.push('');
                 mdLines.push('| ' + row.slice(0, headers.length).join(' | ') + ' |');
             });
 
@@ -147,3 +172,5 @@ document.addEventListener('alpine:init', () => {
     }));
 });
 </script>
+
+{{< /rawhtml >}}

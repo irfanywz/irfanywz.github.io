@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-    categoryCounts, cleanText, excludeCurrent, filterTools, normalizePath, normalizeTool, normalizeTools,
+    categoryCounts, cleanText, filterTools, markCurrent, normalizePath, normalizeTool, normalizeTools,
 } from '../themes/hugo-ywz/assets/js/components/tools/registry.js';
 
 const RAW = [
@@ -60,10 +60,13 @@ test('filterTools: pencarian di judul/deskripsi, kategori, "all" = semua', () =>
     assert.deepEqual(filterTools(null, {}), []);
 });
 
-test('excludeCurrent: buang alat yang sedang dibuka, aman bila path kosong', () => {
+test('markCurrent: alat yang sedang dibuka ditandai, daftar tetap lengkap', () => {
     const tools = normalizeTools(RAW);
-    assert.deepEqual(excludeCurrent(tools, '/tools/csv-encrypted/').map(t => t.title), ['Pencari Warna', 'Alat Luar']);
-    assert.equal(excludeCurrent(tools, '/tools/csv-encrypted/index.html').length, 2);
-    assert.equal(excludeCurrent(tools, '').length, 3);
-    assert.deepEqual(excludeCurrent(null, '/x'), []);
+    const marked = markCurrent(tools, '/tools/csv-encrypted/');
+    assert.equal(marked.length, 3);
+    assert.deepEqual(marked.filter(t => t.current).map(t => t.title), ['Enkripsi CSV']);
+    assert.equal(markCurrent(tools, '/tools/csv-encrypted/index.html').filter(t => t.current).length, 1);
+    assert.equal(markCurrent(tools, '').some(t => t.current), false);
+    assert.deepEqual(markCurrent(null, '/x'), []);
+    assert.equal(tools[1].current, undefined);
 });

@@ -7,77 +7,95 @@ categories:
   - "Web"
 ---
 
-<div class="max-w-4xl mx-auto p-6 bg-white dark:bg-gray-900 rounded-xl shadow-md" x-data="deanEdwardsPackerWithRunner()">
-  <h2 class="text-2xl font-bold mb-4 text-gray-800 dark:text-white">Dean Edwards JS Packer, Unpacker & Tester</h2>
-  <p class="text-gray-600 dark:text-gray-300 mb-6">
-    Alat pack/unpack skrip JS mandiri lengkap dengan simulator eksekusi untuk uji coba langsung.
-  </p>
+{{< rawhtml >}}
+{{< tool-header >}}
+<div class="w-full px-4 sm:px-6 lg:px-8 py-5 sm:py-7" x-data="deanEdwardsPackerWithRunner()">
+    <div class="mx-auto max-w-7xl space-y-4">
 
-  <!-- Input Area -->
-  <div class="mb-4">
-    <label class="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-2">Kode Masukan (Input)</label>
-    <textarea 
-      x-model="inputCode" 
-      rows="8" 
-      class="w-full p-3 font-mono text-sm border rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-gray-800 dark:border-gray-700 dark:text-white"
-      placeholder="Tempel kode JavaScript di sini..."></textarea>
-  </div>
+        <!-- Petunjuk singkat -->
+        <p class="flex items-start gap-2 rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-900/60 px-3.5 py-2.5 text-[11px] sm:text-xs leading-relaxed text-gray-600 dark:text-gray-400">
+            <span class="icon-[ri--information-line] text-sm text-indigo-500 shrink-0 mt-px"></span>
+            <span>Tempel kode JavaScript di panel kiri, lalu pilih <strong class="text-gray-800 dark:text-gray-200">Pack</strong>, <strong class="text-gray-800 dark:text-gray-200">Unpack</strong>, atau <strong class="text-gray-800 dark:text-gray-200">Jalankan</strong>. Hasil dan log eksekusi muncul di kanan dan bawah.</span>
+        </p>
 
-  <!-- Action Buttons -->
-  <div class="flex flex-wrap gap-3 mb-6">
-    <button 
-      @click="packScript()" 
-      class="px-4 py-2 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 transition">
-      Pack JavaScript
-    </button>
-    <button 
-      @click="unpackScript()" 
-      class="px-4 py-2 bg-green-600 text-white font-medium rounded-lg hover:bg-green-700 transition">
-      Unpack JavaScript
-    </button>
-    <button 
-      @click="runScript()" 
-      class="px-4 py-2 bg-purple-600 text-white font-medium rounded-lg hover:bg-purple-700 transition">
-      Jalankan Script (Test Run)
-    </button>
-    <button 
-      @click="clearAll()" 
-      class="px-4 py-2 bg-gray-300 text-gray-700 font-medium rounded-lg hover:bg-gray-400 transition dark:bg-gray-700 dark:text-gray-200">
-      Bersihkan
-    </button>
-  </div>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 items-start">
 
-  <!-- Output Area -->
-  <div class="mb-4">
-    <div class="flex justify-between items-center mb-2">
-      <label class="block text-sm font-medium text-gray-700 dark:text-gray-200">Hasil (Output)</label>
-      <button 
-        @click="copyOutput()" 
-        x-show="outputCode"
-        class="text-xs text-blue-600 dark:text-blue-400 hover:underline">
-        <span x-text="copied ? 'Berhasil Disalin!' : 'Salin ke Clipboard'"></span>
-      </button>
+            <!-- Panel input -->
+            <section class="flex flex-col overflow-hidden rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 shadow-sm">
+                <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 border-b border-gray-200 dark:border-gray-800 bg-gray-50/80 dark:bg-gray-950/40">
+                    <span class="flex items-center gap-2 min-w-0 text-[11px] font-bold uppercase tracking-wider text-gray-600 dark:text-gray-300">
+                        <span class="icon-[ri--code-box-line] text-sm text-indigo-500"></span>
+                        <span>Kode masukan</span>
+                    </span>
+                    <button type="button" @click="clearAll()"
+                            class="shrink-0 inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 text-[10px] font-bold text-gray-500 dark:text-gray-400 hover:text-red-600 dark:hover:text-red-400 hover:border-red-300 dark:hover:border-red-800 transition-colors cursor-pointer">
+                        <span class="icon-[ri--delete-bin-line]"></span>
+                        <span>Bersihkan</span>
+                    </button>
+                </div>
+
+                <textarea x-model="inputCode" rows="12" spellcheck="false" aria-label="Kode JavaScript masukan"
+                          placeholder="Tempel kode JavaScript di sini..."
+                          class="block w-full resize-y border-0 bg-transparent p-4 font-mono text-xs sm:text-sm leading-relaxed text-gray-800 dark:text-gray-200 placeholder:text-gray-400 focus:outline-none focus:ring-0"></textarea>
+
+                <div class="flex flex-wrap gap-2 px-3.5 py-2.5 border-t border-gray-200 dark:border-gray-800">
+                    <button type="button" @click="packScript()"
+                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-bold transition-colors cursor-pointer">
+                        <span class="icon-[ri--archive-line]"></span>
+                        <span>Pack</span>
+                    </button>
+                    <button type="button" @click="unpackScript()"
+                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold transition-colors cursor-pointer">
+                        <span class="icon-[ri--inbox-unarchive-line]"></span>
+                        <span>Unpack</span>
+                    </button>
+                    <button type="button" @click="runScript()"
+                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-700 dark:text-gray-200 hover:text-indigo-600 dark:hover:text-indigo-400 hover:border-indigo-300 dark:hover:border-indigo-700 text-[11px] font-bold transition-colors cursor-pointer">
+                        <span class="icon-[ri--play-line]"></span>
+                        <span>Jalankan</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Panel hasil -->
+            <section class="flex flex-col overflow-hidden rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 shadow-sm">
+                <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 border-b border-gray-200 dark:border-gray-800 bg-gray-50/80 dark:bg-gray-950/40">
+                    <span class="flex items-center gap-2 min-w-0 text-[11px] font-bold uppercase tracking-wider text-gray-600 dark:text-gray-300">
+                        <span class="icon-[ri--terminal-box-line] text-sm text-emerald-500"></span>
+                        <span>Hasil</span>
+                    </span>
+                    <button type="button" x-show="outputCode" x-cloak @click="copyOutput()"
+                            class="shrink-0 inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 text-[10px] font-bold text-gray-600 dark:text-gray-300 hover:text-indigo-600 dark:hover:text-indigo-400 hover:border-indigo-300 dark:hover:border-indigo-700 transition-colors cursor-pointer">
+                        <span class="icon-[ri--file-copy-line]"></span>
+                        <span x-text="copied ? 'Tersalin' : 'Salin'"></span>
+                    </button>
+                </div>
+
+                <textarea x-model="outputCode" rows="12" readonly spellcheck="false" aria-label="Hasil pack atau unpack"
+                          placeholder="Hasil akan muncul di sini..."
+                          class="block w-full resize-y border-0 bg-gray-50/60 dark:bg-gray-950/30 p-4 font-mono text-xs sm:text-sm leading-relaxed text-gray-800 dark:text-gray-200 placeholder:text-gray-400 focus:outline-none focus:ring-0"></textarea>
+            </section>
+        </div>
+
+        <!-- Konsol eksekusi -->
+        <section class="overflow-hidden rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 shadow-sm">
+            <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 border-b border-gray-200 dark:border-gray-800 bg-gray-50/80 dark:bg-gray-950/40">
+                <span class="flex items-center gap-2 min-w-0 text-[11px] font-bold uppercase tracking-wider text-gray-600 dark:text-gray-300">
+                    <span class="icon-[ri--code-s-slash-line] text-sm text-violet-500"></span>
+                    <span>Konsol eksekusi</span>
+                </span>
+                <span class="shrink-0 text-[10px] text-gray-400" x-text="logs.length + ' baris'"></span>
+            </div>
+            <div class="h-40 overflow-y-auto overscroll-contain bg-gray-950 p-3 font-mono text-[11px] leading-relaxed text-emerald-400">
+                <template x-if="logs.length === 0">
+                    <span class="text-gray-500">// Belum ada eksekusi. Klik "Jalankan" untuk menguji kode pada kotak input atau output.</span>
+                </template>
+                <template x-for="log in logs">
+                    <div x-text="log" class="mb-1 break-words"></div>
+                </template>
+            </div>
+        </section>
     </div>
-    <textarea 
-      x-model="outputCode" 
-      rows="8" 
-      readonly 
-      class="w-full p-3 font-mono text-sm border rounded-lg bg-gray-50 dark:bg-gray-800 dark:border-gray-700 dark:text-white"
-      placeholder="Hasil akan muncul di sini..."></textarea>
-  </div>
-
-  <!-- Console Log / Test Result Area -->
-  <div class="mt-6">
-    <label class="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-2">Virtual Console Output (Hasil Eksekusi)</label>
-    <div class="w-full p-3 font-mono text-xs bg-black text-green-400 rounded-lg h-36 overflow-y-auto border border-gray-700">
-      <template x-if="logs.length === 0">
-        <span class="text-gray-500">// Belum ada eksekusi. Klik "Jalankan Script" untuk menguji kode pada kotak input atau output.</span>
-      </template>
-      <template x-for="log in logs">
-        <div x-text="log" class="mb-1"></div>
-      </template>
-    </div>
-  </div>
 </div>
 
 <script>
@@ -100,7 +118,7 @@ document.addEventListener('alpine:init', () => {
                 let words = code.match(/\b[a-zA-Z_$][a-zA-Z0-9_$]*\b/g) || [];
                 let freq = {};
                 words.forEach(w => { freq[w] = (freq[w] || 0) + 1; });
-                
+
                 let sortedWords = Object.keys(freq).sort((a, b) => freq[b] - freq[a]);
                 let keywords = sortedWords.slice(0, 62);
 
@@ -158,7 +176,7 @@ document.addEventListener('alpine:init', () => {
             }
 
             this.logs.push('[RUN] Memulai eksekusi kode...');
-            
+
             // Buat penangkap console.log kustom agar masuk ke UI
             let capturedLogs = [];
             let customConsole = {
@@ -171,7 +189,7 @@ document.addEventListener('alpine:init', () => {
                 // Eksekusi sandboxed menggunakan Function constructor
                 let executeFn = new Function('console', targetCode);
                 executeFn(customConsole);
-                
+
                 this.logs.push('[SUCCESS] Kode berhasil dijalankan tanpa syntax error.');
                 if (capturedLogs.length > 0) {
                     capturedLogs.forEach(l => this.logs.push('  ↳ ' + l));
@@ -209,3 +227,5 @@ document.addEventListener('alpine:init', () => {
     }));
 });
 </script>
+
+{{< /rawhtml >}}

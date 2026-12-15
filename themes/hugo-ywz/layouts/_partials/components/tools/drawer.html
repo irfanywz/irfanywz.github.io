@@ -4,7 +4,7 @@
   categories, totalCount, search, category, activeCategoryTitle, selectCategory, resetFilters, retry.
 */ -}}
 <template x-teleport="body">
-    <div x-show="drawerOpen" x-cloak role="dialog" aria-modal="true" aria-label="Daftar alat lainnya"
+    <div x-show="drawerOpen" x-cloak role="dialog" aria-modal="true" aria-label="Daftar alat"
          class="fixed inset-0 z-[90] flex items-end justify-center sm:items-center sm:p-4">
 
         <div x-show="drawerOpen"
@@ -35,7 +35,7 @@
                         <span class="icon-[ri--apps-2-line] w-5 h-5"></span>
                     </span>
                     <div class="min-w-0">
-                        <h3 class="text-sm font-bold text-gray-900 dark:text-white leading-tight">Alat Lainnya</h3>
+                        <h3 class="text-sm font-bold text-gray-900 dark:text-white leading-tight">Daftar Alat</h3>
                         <p class="text-[11px] text-gray-400" x-text="filteredTools.length + ' dari ' + totalCount + ' alat'"></p>
                     </div>
                 </div>
@@ -83,18 +83,28 @@
                     <div x-show="!loading && !loadFailed && filteredTools.length > 0"
                          class="grid grid-cols-1 sm:grid-cols-2 gap-3 content-start">
                         <template x-for="item in filteredTools" :key="item.permalink">
-                            <a :href="item.permalink"
-                               :target="item.isExternal ? '_blank' : ''"
-                               :rel="item.isExternal ? 'noopener noreferrer nofollow' : ''"
-                               @click="drawerOpen = false"
-                               class="group flex items-start gap-3 rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-3 hover:border-indigo-400/70 dark:hover:border-indigo-500/60 transition-all">
-                                <span class="grid place-items-center w-9 h-9 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex-shrink-0 border border-indigo-100 dark:border-indigo-900/50">
+                            {{/* Alat yang sedang dibuka tetap tampil, ditandai "Sedang dibuka" dan tidak bisa diklik ulang. */}}
+                            <a :href="item.current ? null : item.permalink"
+                               :aria-current="item.current ? 'page' : null"
+                               :target="item.isExternal && !item.current ? '_blank' : ''"
+                               :rel="item.isExternal && !item.current ? 'noopener noreferrer nofollow' : ''"
+                               @click="if (!item.current) drawerOpen = false"
+                               class="group flex items-start gap-3 rounded-xl border p-3 transition-all"
+                               :class="item.current
+                                   ? 'border-indigo-300 dark:border-indigo-700 bg-indigo-50/70 dark:bg-indigo-950/30 cursor-default'
+                                   : 'border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 hover:border-indigo-400/70 dark:hover:border-indigo-500/60'">
+                                <span class="grid place-items-center w-9 h-9 rounded-lg flex-shrink-0 border"
+                                      :class="item.current
+                                          ? 'bg-indigo-600 border-indigo-600 text-white'
+                                          : 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 border-indigo-100 dark:border-indigo-900/50'">
                                     <i :class="item.icon" class="text-lg" aria-hidden="true"></i>
                                 </span>
                                 <div class="min-w-0 flex-1">
-                                    <h4 class="text-xs font-bold text-gray-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors flex items-center gap-1.5">
+                                    <h4 class="text-xs font-bold transition-colors flex items-center gap-1.5"
+                                        :class="item.current ? 'text-indigo-700 dark:text-indigo-300' : 'text-gray-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400'">
                                         <span class="truncate" x-text="item.title"></span>
-                                        <span x-show="item.isExternal" class="icon-[ri--external-link-line] w-3 h-3 text-gray-400 flex-shrink-0"></span>
+                                        <span x-show="item.isExternal && !item.current" class="icon-[ri--external-link-line] w-3 h-3 text-gray-400 flex-shrink-0"></span>
+                                        <span x-show="item.current" x-cloak class="shrink-0 rounded bg-indigo-600 px-1.5 py-px text-[9px] font-extrabold uppercase tracking-wider text-white">Sedang dibuka</span>
                                     </h4>
                                     <p class="text-[11px] text-gray-500 dark:text-gray-400 line-clamp-1 mt-0.5"
                                        x-text="item.description || 'Tanpa deskripsi.'"></p>

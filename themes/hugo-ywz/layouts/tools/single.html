@@ -2,70 +2,19 @@
 {{ end }}
 
 {{ define "main" }}
-    <main class="flex-grow bg-white dark:bg-gray-900 transition-colors duration-300"
-          x-data="toolsDrawerApp()"
-          @keydown.escape.window="drawerOpen = false">
-
-        {{/* Breadcrumb & tombol buka daftar alat lainnya */}}
-        <section class="bg-gray-50 dark:bg-gray-800/50 border-b border-gray-200 dark:border-gray-700">
-            <div class="container max-w-6xl mx-auto px-4 py-4 flex items-center justify-between gap-4">
-                <nav class="flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400 min-w-0" aria-label="Breadcrumb">
-                    <a href="{{ .CurrentSection.RelPermalink }}"
-                       class="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors flex items-center gap-1 flex-shrink-0">
-                        <span class="icon-[ri--tools-line] w-4 h-4"></span>
-                        {{ with .Parent }}{{ .Title }}{{ end }}
-                    </a>
-                    <span class="icon-[ri--arrow-right-s-line] w-4 h-4 flex-shrink-0"></span>
-                    <span class="text-gray-900 dark:text-white font-medium truncate">{{ .Title }}</span>
-                </nav>
-
-                <button @click="openDrawer()"
-                        class="px-3.5 py-2 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 text-xs font-bold flex items-center gap-2 flex-shrink-0 shadow-2xs hover:bg-indigo-100 dark:hover:bg-indigo-900/60 transition cursor-pointer"
-                        aria-haspopup="dialog">
-                    <span class="icon-[ri--apps-2-line] w-4 h-4"></span>
-                    <span>Daftar Alat Lainnya</span>
-                </button>
-            </div>
-        </section>
-
-        {{/* Isi alat */}}
-        <section class="py-10 sm:py-12">
-            <div class="container max-w-6xl mx-auto px-4">
-                <header class="text-center mb-10">
-                    <h1 class="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-3 flex items-center justify-center gap-3">
-                        {{ $icon := or .Params.icon "icon-[ri--wrench-line]" }}
-                        <span class="{{ $icon }} text-indigo-600 dark:text-indigo-400 flex-shrink-0" aria-hidden="true"></span>
-                        <span>{{ .Title }}</span>
-                    </h1>
-                    {{ with .Params.description }}
-                        <p class="text-base sm:text-lg text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">{{ . }}</p>
-                    {{ end }}
-                </header>
-
-                <article class="prose prose-lg dark:prose-invert max-w-none bg-white dark:bg-gray-900 rounded-2xl">
-                    {{ .Content }}
-                </article>
-
-                {{/* Ajakan ke daftar alat lain di akhir artikel */}}
-                <div class="mt-10 flex justify-center">
-                    <button @click="openDrawer()"
-                            class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-700 dark:text-gray-200 text-sm font-semibold hover:border-indigo-400 dark:hover:border-indigo-500 hover:text-indigo-600 dark:hover:text-indigo-400 transition cursor-pointer">
-                        <span class="icon-[ri--apps-2-line] w-4 h-4"></span>
-                        Lihat alat lainnya
-                    </button>
-                </div>
-            </div>
-        </section>
+    {{/* Scope Alpine membungkus .Content, jadi shortcode di dalam markdown (mis. tool-header)
+         bisa memanggil openDrawer() tanpa membuat instance toolsDrawerApp() kedua. */}}
+    <div class="w-full" x-data="toolsDrawerApp()" @keydown.escape.window="drawerOpen = false">
+        {{ .Content }}
 
         {{ partial "components/tools/drawer.html" . }}
-
-        {{ partial "components/inline-bundle.html" (dict
-            "src" "js/components/tools/index.js"
-            "params" (dict
-                "dataUrl" ("tools/index.json" | relURL)
-                "currentPath" .RelPermalink)) }}
-    </main>
+    </div>
 {{ end }}
 
 {{ define "footer" }}
+    {{ partial "components/inline-bundle.html" (dict
+        "src" "js/components/tools/index.js"
+        "params" (dict
+            "dataUrl" ("tools/index.json" | relURL)
+            "currentPath" .RelPermalink)) }}
 {{ end }}
