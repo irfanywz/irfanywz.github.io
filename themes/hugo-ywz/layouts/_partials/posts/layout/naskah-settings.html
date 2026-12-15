@@ -1,0 +1,106 @@
+{{/* Panel pengaturan tampilan naskah (bottom sheet). Mengandalkan Alpine dari naskah.html. */}}
+<div x-show="showSettings" x-cloak
+     x-transition:enter="transition ease-out duration-300"
+     x-transition:enter-start="translate-y-full"
+     x-transition:enter-end="translate-y-0"
+     x-transition:leave="transition ease-in duration-200"
+     x-transition:leave-start="translate-y-0"
+     x-transition:leave-end="translate-y-full"
+     class="fixed bottom-0 left-0 right-0 z-50 bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-800 rounded-t-3xl shadow-2xl sm:max-w-xl sm:mx-auto sm:bottom-4 sm:rounded-2xl">
+
+    <div class="w-12 h-1.5 bg-gray-300 dark:bg-gray-700 rounded-full mx-auto mt-3 mb-1 sm:hidden"></div>
+
+    {{/* Header panel */}}
+    <div class="flex items-center justify-between gap-3 px-5 pt-3 pb-3 border-b border-gray-100 dark:border-gray-800">
+        <div class="flex items-center gap-2.5 min-w-0">
+            <span class="grid place-items-center w-8 h-8 rounded-xl bg-sky-50 dark:bg-sky-950/50 text-sky-600 dark:text-sky-400 flex-shrink-0">
+                <span class="icon-[lucide--type] w-4 h-4"></span>
+            </span>
+            <div class="min-w-0">
+                <h3 class="text-sm font-bold text-gray-900 dark:text-white leading-tight">Tampilan Naskah</h3>
+                <p class="text-[11px] text-gray-500 dark:text-gray-400">Disimpan otomatis di perangkat ini.</p>
+            </div>
+        </div>
+        <button @click="showSettings = false" aria-label="Tutup pengaturan"
+                class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors cursor-pointer flex-shrink-0">
+            <span class="icon-[lucide--x] w-5 h-5"></span>
+        </button>
+    </div>
+
+    <div class="px-5 py-4 space-y-5 max-h-[70vh] overflow-y-auto overscroll-contain">
+
+        {{/* Ukuran huruf */}}
+        <section class="space-y-2">
+            <div class="flex items-center justify-between gap-2">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">Ukuran huruf</span>
+                <span class="px-2 py-0.5 rounded-md bg-sky-50 dark:bg-sky-950/50 text-sky-600 dark:text-sky-400 text-[11px] font-bold tabular-nums"
+                      x-text="fontSize + 'px'"></span>
+            </div>
+            <div class="flex items-center gap-3 p-3 rounded-xl bg-gray-50 dark:bg-gray-800/50 border border-gray-100 dark:border-gray-800">
+                <span class="text-xs font-bold text-gray-400 flex-shrink-0">A-</span>
+                <input type="range" min="14" max="28" step="1" x-model.number="fontSize"
+                       @input="setFontSize($event.target.value)"
+                       aria-label="Ukuran huruf"
+                       class="w-full h-2 bg-gray-200 dark:bg-gray-700 rounded-lg appearance-none cursor-pointer accent-sky-500">
+                <span class="text-lg font-bold text-gray-400 flex-shrink-0">A+</span>
+            </div>
+        </section>
+
+        {{/* Jarak antarbaris */}}
+        <section class="space-y-2">
+            <div class="flex items-center justify-between gap-2">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">Jarak antarbaris</span>
+                <span class="px-2 py-0.5 rounded-md bg-sky-50 dark:bg-sky-950/50 text-sky-600 dark:text-sky-400 text-[11px] font-bold tabular-nums"
+                      x-text="lineHeight.toFixed(2)"></span>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+                <template x-for="opt in [{ v: 1.6, label: 'Rapat' }, { v: 1.85, label: 'Normal' }, { v: 2.1, label: 'Lega' }]" :key="opt.v">
+                    <button type="button" @click="setLineHeight(opt.v)"
+                            :aria-pressed="Math.abs(lineHeight - opt.v) < 0.01 ? 'true' : 'false'"
+                            class="py-2 rounded-xl border text-[11px] font-semibold transition-colors cursor-pointer"
+                            :class="Math.abs(lineHeight - opt.v) < 0.01
+                                ? 'border-sky-500 bg-sky-50 dark:bg-sky-950/50 text-sky-600 dark:text-sky-400'
+                                : 'border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300 hover:border-gray-300 dark:hover:border-gray-600'"
+                            x-text="opt.label"></button>
+        </template>
+            </div>
+        </section>
+
+        {{/* Jenis font */}}
+        <section class="space-y-2">
+            <span class="block text-[10px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">Jenis font</span>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                <template x-for="font in fonts" :key="font.id">
+                    <button type="button" @click="setFontFamily(font.id)"
+                            :aria-pressed="fontFamily === font.id ? 'true' : 'false'"
+                            :style="'font-family:' + font.stack"
+                            class="py-2.5 px-2 rounded-xl border text-xs transition-colors cursor-pointer truncate"
+                            :class="fontFamily === font.id
+                                ? 'border-sky-500 bg-sky-50 dark:bg-sky-950/50 text-sky-600 dark:text-sky-400 font-bold'
+                                : 'border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300 hover:border-gray-300 dark:hover:border-gray-600'"
+                            x-text="font.label"></button>
+                </template>
+            </div>
+        </section>
+
+        {{/* Pratinjau */}}
+        <section class="rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-950 px-3.5 py-3">
+            <p class="text-[10px] font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500 mb-1.5">Pratinjau</p>
+            <p class="text-gray-700 dark:text-gray-300"
+               :style="bodyStyle">Membaca jadi lebih nyaman saat huruf dan jarak barisnya pas.</p>
+        </section>
+    </div>
+
+    {{/* Footer */}}
+    <div class="px-5 py-3 border-t border-gray-100 dark:border-gray-800 flex items-center justify-between gap-3">
+        <button @click="resetReaderSettings()"
+                class="text-[11px] font-semibold text-gray-500 dark:text-gray-400 hover:text-sky-600 dark:hover:text-sky-400 flex items-center gap-1.5 cursor-pointer transition-colors">
+            <span class="icon-[lucide--rotate-ccw] w-3.5 h-3.5"></span>
+            <span>Kembalikan default</span>
+        </button>
+        <button @click="showSettings = false"
+                class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-xs font-bold transition-colors cursor-pointer">
+            Selesai
+        </button>
+    </div>
+</div>

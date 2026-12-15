@@ -9,6 +9,7 @@
   "default_input": {{ .Params.default_input | jsonify }},
   "image_prompt": {{ .Params.image_prompt | jsonify }},
   "desc_prompt": {{ .Params.desc_prompt | jsonify }},
+  "sub_prompts": {{ partial "components/prompt-app/sub-prompts.html" . }},
   "database": {{ .Params.database | jsonify }},
   "variables_config": {{ .Params.variables_config | jsonify }},
   "use_ai": {{ .Params.use_ai | jsonify }},

@@ -1,14 +1,86 @@
-<div class="space-y-4 min-w-0">
-    {{ partial "components/prompt-app/detail-form-preview.html" . }}
+{{/* Prompt biasa (tanpa database & tanpa AI): dua panel — kiri isian parameter, kanan master prompt. */}}
+<div x-ref="formSplit" class="flex flex-col lg:flex-row flex-1 min-h-0" :style="'--pane-w:' + formPaneWidth + 'px'"
+     :class="paneDragging ? 'select-none cursor-col-resize' : ''">
 
-    {{ partial "components/prompt-app/detail-form-fields.html" . }}
-
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-        <p class="text-[11px] text-gray-500 dark:text-gray-400" title="Perkiraan kasar (±4 karakter per token). Jumlah sebenarnya tergantung model." x-text="formatStats(regularPromptRaw)"></p>
-        <button @click="copy(regularPromptRaw, 'copiedMaster')"
-                class="w-full sm:w-auto px-5 py-2.5 text-xs font-bold rounded-xl transition-all shadow-xs flex items-center justify-center gap-2 cursor-pointer bg-indigo-600 hover:bg-indigo-500 text-white">
-            <span :class="copiedMaster ? 'icon-[ri--check-line]' : 'icon-[ri--file-copy-line]'" class="w-3.5 h-3.5"></span>
-            <span x-text="copiedMaster ? 'Prompt Berhasil Disalin!' : 'Salin Prompt Ini'"></span>
+    {{/* Tab panel (mobile/tablet) */}}
+    <div class="lg:hidden flex flex-shrink-0 border-b border-gray-200 dark:border-gray-800"
+         role="tablist" aria-label="Panel prompt">
+        <button @click="formPane = 'input'" role="tab" :aria-selected="formPane === 'input' ? 'true' : 'false'"
+                class="flex-1 py-2.5 text-xs font-bold border-b-2 cursor-pointer"
+                :class="formPane === 'input' ? 'border-indigo-600 text-indigo-600 dark:border-indigo-400 dark:text-indigo-400' : 'border-transparent text-gray-500 dark:text-gray-400'">
+            Isian
         </button>
+        <button @click="formPane = 'result'" role="tab" :aria-selected="formPane === 'result' ? 'true' : 'false'"
+                class="flex-1 py-2.5 text-xs font-bold border-b-2 cursor-pointer"
+                :class="formPane === 'result' ? 'border-indigo-600 text-indigo-600 dark:border-indigo-400 dark:text-indigo-400' : 'border-transparent text-gray-500 dark:text-gray-400'">
+            Master Prompt
+        </button>
+    </div>
+
+    {{/* Panel kiri: parameter */}}
+    <div class="flex-1 min-h-0 flex-col bg-gray-50/60 dark:bg-gray-950/40 lg:flex-none lg:w-[var(--pane-w)] lg:min-w-[280px] lg:max-w-[70%]"
+         :class="formPane === 'input' ? 'flex' : 'hidden lg:flex'">
+
+        <div class="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 space-y-3">
+            {{ partial "components/prompt-app/detail-form-fields.html" . }}
+
+            <p x-show="promptFields.length === 0" x-cloak
+               class="text-xs text-gray-500 dark:text-gray-400 leading-relaxed">
+                Prompt ini tidak punya parameter. Master prompt di kanan bisa langsung disalin.
+            </p>
+        </div>
+
+        {{/* Footer kiri: tombol pindah ke hasil (mobile) */}}
+        <div class="lg:hidden flex-shrink-0 border-t border-gray-200 dark:border-gray-800 p-3">
+            <button @click="formPane = 'result'"
+                    class="w-full px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold flex items-center justify-center gap-2 transition cursor-pointer">
+                <span class="icon-[ri--arrow-right-line]"></span>
+                <span>Lihat master prompt</span>
+            </button>
+        </div>
+    </div>
+
+    {{/* Divider yang bisa digeser (desktop) */}}
+    <div class="hidden lg:flex flex-none w-2 -mx-px cursor-col-resize justify-center touch-none group focus:outline-none"
+         role="separator" aria-orientation="vertical" aria-label="Ubah lebar panel isian (tarik, atau pakai tombol panah kiri dan kanan)" tabindex="0"
+         title="Tarik untuk mengubah lebar. Klik dua kali untuk reset." :aria-valuenow="formPaneWidth" aria-valuemin="280" aria-valuemax="720"
+         @pointerdown.prevent="startPaneResize($event)" @pointermove="movePaneResize($event)" @pointerup="endPaneResize($event)"
+         @pointercancel="endPaneResize($event)" @lostpointercapture="endPaneResize($event)" @dblclick="resetPaneWidth()"
+         @keydown.arrow-left.prevent="resizePaneBy(-24)" @keydown.arrow-right.prevent="resizePaneBy(24)" @keydown.home.prevent="resetPaneWidth()">
+        <div class="transition-colors"
+             :class="paneDragging ? 'w-0.5 bg-indigo-500' : 'w-px bg-gray-200 dark:bg-gray-800 group-hover:bg-indigo-400 group-focus-visible:bg-indigo-500'"></div>
+    </div>
+
+    {{/* Panel kanan: master prompt */}}
+    <div class="flex-1 min-w-0 min-h-0 flex-col bg-white dark:bg-gray-900"
+         :class="formPane === 'result' ? 'flex' : 'hidden lg:flex'">
+
+        <div class="flex items-center justify-between gap-2 px-4 h-11 border-b border-gray-200 dark:border-gray-800 flex-shrink-0">
+            <div class="flex items-center gap-1.5 min-w-0">
+                <span class="icon-[ri--file-text-line] text-indigo-600 dark:text-indigo-400"></span>
+                <span class="text-xs font-bold text-gray-800 dark:text-gray-200 truncate">Master Prompt</span>
+            </div>
+            <span class="flex items-center gap-1 px-2 py-0.5 rounded-lg bg-gray-100 dark:bg-gray-800 text-[10px] font-semibold text-gray-500 dark:text-gray-400 tabular-nums flex-shrink-0">
+                <span class="icon-[ri--input-field]"></span>
+                <span x-text="promptFields.length + ' parameter'"></span>
+            </span>
+        </div>
+
+        <div class="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4">
+            <div class="rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-950 p-3.5 text-xs font-mono text-gray-800 dark:text-gray-200 leading-relaxed shadow-inner whitespace-pre-wrap break-words select-all"
+                 x-html="regularPromptRendered"></div>
+        </div>
+
+        <div class="flex-shrink-0 border-t border-gray-200 dark:border-gray-800 p-3 space-y-2.5">
+            <p class="text-[11px] text-gray-500 dark:text-gray-400"
+               title="Perkiraan kasar (±4 karakter per token). Jumlah sebenarnya tergantung model."
+               x-text="formatStats(regularPromptRaw)"></p>
+            <button @click="copy(regularPromptRaw, 'copiedMaster')"
+                    class="w-full px-5 py-3 text-white text-xs font-bold rounded-xl transition-all shadow-xs flex items-center justify-center gap-2 cursor-pointer"
+                    :class="copiedMaster ? 'bg-emerald-600 hover:bg-emerald-500' : 'bg-indigo-600 hover:bg-indigo-500'">
+                <span :class="copiedMaster ? 'icon-[ri--check-line]' : 'icon-[ri--file-copy-line]'" class="w-4 h-4"></span>
+                <span x-text="copiedMaster ? 'Prompt tersalin' : 'Salin master prompt'"></span>
+            </button>
+        </div>
     </div>
 </div>

@@ -57,7 +57,7 @@
                 {{ partial "components/prompt-app/detail-database.html" . }}
 
                 <template x-if="!activePrompt.has_database">
-                    <div :class="useAi ? 'flex flex-col flex-1 min-h-0' : ''">
+                    <div class="flex flex-col flex-1 min-h-0">
                         <template x-if="useAi">
                             {{ partial "components/prompt-app/detail-ai-layout.html" . }}
                         </template>

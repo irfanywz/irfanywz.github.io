@@ -108,6 +108,7 @@ database:
       description: "Professional chic tailored blazer jacket paired with a matching pleated skirt and formal shoes."
       image: 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><rect width="120" height="120" fill="%23be185d"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="%23ffffff" font-size="12" font-family="sans-serif">Chic</text></svg>'      
 
+
 outputs: ["JSON"]
 ---
 
@@ -116,6 +117,8 @@ Use the attached character image as the **STRICT CHARACTER REFERENCE**.
 Create the **EXACT SAME CHARACTER** wearing a completely new outfit based on:
 
 [[{humanInput}]]
+
+[OKE]
 
 ### ONLY CHANGE
 

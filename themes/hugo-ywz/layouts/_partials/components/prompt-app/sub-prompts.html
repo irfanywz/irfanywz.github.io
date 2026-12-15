@@ -1,0 +1,98 @@
+{{- /*
+  components/prompt-app/sub-prompts.html — daftar sub-prompt untuk JSON detail prompt.
+
+  Sumber (semua opsional, digabung):
+    1. `desc_prompt`  -> sub-prompt "desc"  (format lama, tetap didukung)
+    2. `image_prompt` -> sub-prompt "image" (format lama, tetap didukung)
+    3. `sub_prompt`   -> map key -> { title, prompt, weight } (atau daftar berisi map yang
+                         sama). Nilai string polos juga diterima sebagai teks prompt.
+
+  Menambah sub-prompt baru cukup lewat front matter markdown; tidak perlu mengubah template
+  atau JS. Contoh:
+
+    sub_prompt:
+      Caption:
+        title: "Caption Instagram"
+        prompt: |
+          Tulis caption untuk [humanInput] ...
+
+  Hasil: JSON array [{ key, label, icon, title, prompt, prefix, weight }].
+  Parameter sub-prompt (mis. [JUMLAH_VARIANT]) tidak didaftarkan di sini — JS mengekstraknya
+  dari teks prompt, jadi tidak ada daftar parameter yang perlu dirawat.
+*/ -}}
+
+{{- $out := slice -}}
+
+{{- /* --- Format lama: deskripsi & referensi gambar --- */ -}}
+{{- with .Params.desc_prompt -}}
+  {{- $body := string . | strings.TrimSpace -}}
+  {{- if $body -}}
+    {{- $out = $out | append (dict
+        "key" "desc"
+        "label" "Deskripsi Generator"
+        "icon" "icon-[ri--file-text-line]"
+        "title" "Custom Description Generator"
+        "prefix" "desc_"
+        "prompt" $body) -}}
+  {{- end -}}
+{{- end -}}
+{{- with .Params.image_prompt -}}
+  {{- $body := string . | strings.TrimSpace -}}
+  {{- if $body -}}
+    {{- $out = $out | append (dict
+        "key" "image"
+        "label" "Referensi Gambar"
+        "icon" "icon-[ri--image-line]"
+        "title" "Custom Image Prompt Generator"
+        "prefix" "img_"
+        "prompt" $body) -}}
+  {{- end -}}
+{{- end -}}
+
+{{- /* --- Sub-prompt tambahan dari `sub_prompt` --- */ -}}
+{{- $custom := slice -}}
+{{- with .Params.sub_prompt -}}
+  {{- range $key, $val := . -}}
+    {{- $title := "" -}}
+    {{- $prompt := "" -}}
+    {{- $weight := 0 -}}
+
+    {{- if reflect.IsSlice $val -}}
+      {{- /* Bentuk daftar: - title: ... / - prompt: ... (digabung jadi satu entri) */ -}}
+      {{- range $val -}}
+        {{- with .title }}{{ $title = string . }}{{ end -}}
+        {{- with .prompt }}{{ $prompt = string . }}{{ end -}}
+        {{- with .weight }}{{ $weight = int . }}{{ end -}}
+      {{- end -}}
+    {{- else if reflect.IsMap $val -}}
+      {{- with $val.title }}{{ $title = string . }}{{ end -}}
+      {{- with $val.prompt }}{{ $prompt = string . }}{{ end -}}
+      {{- with $val.weight }}{{ $weight = int . }}{{ end -}}
+    {{- else -}}
+      {{- /* Nilai string polos = teks prompt */ -}}
+      {{- $prompt = string $val -}}
+    {{- end -}}
+
+    {{- $prompt = $prompt | strings.TrimSpace -}}
+    {{- if $prompt -}}
+      {{- $slug := $key | urlize -}}
+      {{- $custom = $custom | append (dict
+          "key" $key
+          "label" (humanize $key)
+          "icon" "icon-[ri--file-text-line]"
+          "title" (or $title (humanize $key))
+          "prefix" (printf "%s_" (replace $slug "-" "_"))
+          "prompt" $prompt
+          "sortKey" (printf "%05d-%s" $weight $key)) -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- /* Urut sub-prompt tambahan: weight lalu nama key */ -}}
+{{- range sort $custom "sortKey" -}}
+  {{- $out = $out | append (dict
+      "key" .key "label" .label "icon" .icon "title" .title
+      "prefix" .prefix "prompt" .prompt) -}}
+{{- end -}}
+
+{{- $out | jsonify -}}

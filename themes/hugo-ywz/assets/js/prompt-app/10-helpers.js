@@ -112,14 +112,20 @@ async function fetchJson(url) {
     return res.json();
 }
 
-/** Unique (case-insensitive) [placeholder] names found in a template, minus reserved keys. */
+/**
+ * Unique (case-insensitive) [placeholder] names found in a template, minus reserved keys.
+ * Nama yang masih mengandung `[` atau `]` ditolak: itu tanda kurung bersarang seperti
+ * `[[{humanInput}]]`, yang bukan parameter melainkan salah tulis (dan `[humanInput]`
+ * sendiri sudah dipegang deskripsi target).
+ */
 function extractPlaceholders(text, reserved = []) {
     const seen = new Set(reserved);
     return [...(text || '').matchAll(PLACEHOLDER_PATTERN)]
         .map((m) => m[1].trim())
         .filter((name) => {
+            if (!name || /[[\]]/.test(name)) return false;
             const key = name.toLowerCase();
-            if (!name || seen.has(key)) return false;
+            if (seen.has(key)) return false;
             seen.add(key);
             return true;
         });

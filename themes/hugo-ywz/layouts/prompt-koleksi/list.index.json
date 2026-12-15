@@ -2,6 +2,7 @@
   "section": {{ .Title | jsonify }},
   "description": {{ .Description | jsonify }},
   "resources": {{ .Params.resources | jsonify }},
+  "choice_databases": {{ .Params.choice_databases | jsonify }},
   "categories": [
     {{- $promptSection := site.GetPage "section" "prompt-koleksi" -}}
     {{- if $promptSection -}}

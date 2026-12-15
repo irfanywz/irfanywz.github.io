@@ -7,7 +7,7 @@ category: "Jasa Konten"
 available: false
 
 price: 50000
-display_price: "Mulai Rp 50.000"
+display_price: "Rp 50.000"
 
 image: "/services/jasa-content-placement.avif"
 

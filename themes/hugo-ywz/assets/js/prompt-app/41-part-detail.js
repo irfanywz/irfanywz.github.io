@@ -9,7 +9,7 @@ const detailPart = () => ({
     activePrompt: {},
     activePromptUrl: '',
     promptVariables: {},
-    splitLayout: false, // dialog uses the full-height two-pane layout; follows useAi once a prompt is loaded (not while loading)
+    splitLayout: false, // dialog is full-height (two panes) once a prompt is loaded, not while loading
 
     /* ------------------------------------------------------------------
        Detail modal
@@ -41,7 +41,9 @@ const detailPart = () => ({
             promptChoiceDbs: {},
             selectedItem: null,
             builderValues: {},
-            dbPane: 'input', // 'input' | 'result': pane yang tampil di layar kecil
+            dbPane: 'input', // 'input' | 'result': pane yang tampil di layar kecil (builder database)
+            formPane: 'input', // 'input' | 'result': pane yang tampil di layar kecil (prompt biasa)
+            dbSource: 'database', // 'manual' | 'database': tab sumber deskripsi di builder
             dynamicInputs: {},
             batchInput: '',
             copiedBatch: false,
@@ -53,8 +55,8 @@ const detailPart = () => ({
             const prompt = await fetchJson(jsonUrl);
             this.promptChoiceDbs = normalizeChoiceDbs(prompt.choice_databases); // before activePrompt: promptFields reads it
             this.activePrompt = prompt;
-            // Layout dua panel: prompt AI, atau prompt yang punya database (builder).
-            this.splitLayout = this.useAi || !!prompt.has_database;
+            // Semua prompt memakai dialog dua panel: isian/kontrol di kiri, master prompt di kanan.
+            this.splitLayout = true;
             if (prompt.ai_provider && !AI_PROVIDERS[prompt.ai_provider]) console.warn(`ai_provider "${prompt.ai_provider}" tidak dikenal (pilihan: ${AI_PROVIDER_IDS.join(', ')}); memakai provider dari pengaturan.`);
             const fmt = String(this.activePrompt.ai_output || '').toLowerCase();
             this.aiFormatChoice = AI_FORMATS.includes(fmt) ? fmt : 'auto';
@@ -70,6 +72,7 @@ const detailPart = () => ({
         if (this.activePrompt.has_database) {
             this.builderInput = this.activePrompt.default_input || '';
             this.builderImage = this.activePrompt.image || '';
+            this.builderValues = this.builderDefaults; // variables_config bila ada, selain itu hasil deteksi otomatis
             return;
         }
         this.builderInput = '';

@@ -20,9 +20,9 @@ const paneResizePart = () => ({
     paneDragging: false,
     paneDrag: null, // { startX, startWidth } while dragging
 
-    /** Lebar panel kiri: divider dipakai bersama oleh split AI (aiSplit) dan split database (dbSplit). */
+    /** Lebar panel kiri: divider dipakai bersama oleh split AI (aiSplit), database (dbSplit), dan form biasa (formSplit). */
     paneBounds() {
-        const split = this.$refs.aiSplit || this.$refs.dbSplit;
+        const split = this.$refs.aiSplit || this.$refs.dbSplit || this.$refs.formSplit;
         const total = split?.getBoundingClientRect().width || 0;
         // Tanpa wadah terukur (mis. panel belum tampil), jangan kunci ke lebar minimum.
         if (total <= 0) return { min: PANE_MIN, max: PANE_MAX };

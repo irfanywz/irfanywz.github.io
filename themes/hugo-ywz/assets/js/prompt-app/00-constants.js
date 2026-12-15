@@ -9,7 +9,8 @@ const FORM_STORAGE_PREFIX = 'prompt_form:';
 const MARKDOWN_HINT = /^(#{1,6}\s|\s*[-*+]\s|\s*\d+\.\s|>\s)|\*\*|```/m;
 const TOKEN_CHARS_RATIO = 4; // rough average; real tokenizers vary by model and language
 const HIGHLIGHT_CLASS = 'text-indigo-600 dark:text-indigo-400 font-bold bg-indigo-50 dark:bg-indigo-950 px-1 rounded';
-const HUMAN_INPUT_PATTERN = /\[(?:\{humanInput\}|humanInput)\]/g;
+/** `[humanInput]`, `[{humanInput}]`, dan bentuk kurung ganda `[[{humanInput}]]` (yang dipakai beberapa prompt). */
+const HUMAN_INPUT_PATTERN = /\[{1,2}(?:\{humanInput\}|humanInput)\]{1,2}/gi;
 const PLACEHOLDER_PATTERN = /\[(.*?)\]/g;
 const BASE_RESERVED_KEYS = ['character', 'title', 'description', 'input', 'target', 'direction'];
 /** Placeholders owned by the master prompt, so the customization form must ignore them. */
@@ -17,28 +18,19 @@ const BUILDER_RESERVED_KEYS = ['humaninput', '{humaninput}'];
 /** Softer style for the whole input when its [VAR] values are highlighted individually. */
 const HUMAN_INPUT_CLASS = 'text-indigo-600 dark:text-indigo-400 font-bold';
 
-/** Config for the two generators that share the sub-modal. */
-const SUB_PROMPTS = {
-    desc: {
-        title: 'Custom Description Generator',
-        field: 'desc_prompt',
-        prefix: 'desc_',
-        emptyMessage: 'Template desc_prompt belum diatur.',
-        reserved: BASE_RESERVED_KEYS,
-    },
-    image: {
-        title: 'Custom Image Prompt Generator',
-        field: 'image_prompt',
-        prefix: 'img_',
-        emptyMessage: 'Template image_prompt belum diatur.',
-        reserved: [...BASE_RESERVED_KEYS, 'imageprompt'],
-    },
-};
-
-const SUB_MODAL_BUTTONS = [
-    { type: 'desc', label: 'Deskripsi Generator', icon: 'icon-[ri--file-text-line]' },
-    { type: 'image', label: 'Referensi Gambar', icon: 'icon-[ri--image-line]' },
+/**
+ * Sub-prompt datang dari JSON detail prompt (`sub_prompts`, dibentuk Hugo dari front matter).
+ * Daftar di bawah hanya cadangan bila JSON belum memuatnya (mis. respons lama/ter-cache):
+ * `desc_prompt` dan `image_prompt` lama tetap terbaca sebagai sub-prompt biasa.
+ */
+const LEGACY_SUB_PROMPTS = [
+    { key: 'desc', label: 'Deskripsi Generator', icon: 'icon-[ri--file-text-line]', title: 'Custom Description Generator', prefix: 'desc_', field: 'desc_prompt' },
+    { key: 'image', label: 'Referensi Gambar', icon: 'icon-[ri--image-line]', title: 'Custom Image Prompt Generator', prefix: 'img_', field: 'image_prompt' },
 ];
+
+/** Sub-prompt bertipe gambar juga memakai placeholder [imageprompt] yang diisi otomatis. */
+const SUB_IMAGE_KEY = 'image';
+const SUB_EXTRA_RESERVED_KEYS = ['imageprompt'];
 
 /** Format pilihan tampilan hasil AI (dipakai menu opsi di header panel hasil). */
 const AI_FORMAT_OPTIONS = [

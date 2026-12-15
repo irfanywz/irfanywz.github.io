@@ -11,7 +11,7 @@
         {{ end }}
     {{ end }}
 {{ end }}
-<div x-data="{ open: false }"
+<div x-data="tocPanel()"
      @keydown.escape.window="open = false"
      class="not-prose">
 
@@ -62,13 +62,16 @@
         </div>
 
         <!-- Isi TOC -->
-        <div class="toc-scroll px-2 py-2 overflow-y-auto overscroll-contain flex-grow"
+        <div x-ref="panel"
+             class="toc-scroll px-2 py-2 overflow-y-auto overscroll-contain flex-grow"
              @click="if ($event.target.tagName === 'A' && !window.matchMedia('(min-width: 1024px)').matches) open = false">
-            <div class="toc-list">
+            <div class="toc-list" x-ref="toc">
                 {{ .Page.TableOfContents }}
             </div>
         </div>
     </div>
 
 </div>
+
+{{ partial "components/inline-bundle.html" (dict "src" "js/components/toc/index.js") }}
 {{ end }}

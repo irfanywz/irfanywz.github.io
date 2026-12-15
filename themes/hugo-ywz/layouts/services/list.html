@@ -161,14 +161,18 @@
                     <div class="mt-auto pt-3 flex items-end justify-between gap-2 border-t border-gray-100 dark:border-gray-700 mt-3">
                         <div class="flex flex-col min-w-0">
                             {{ if $p.Params.free }}
-                                <span class="text-xs text-gray-500 dark:text-gray-400 font-medium">Harga</span>
                                 <span class="text-lg font-bold text-amber-600 dark:text-amber-400">Gratis</span>
                             {{ else if $p.Params.variants }}
-                                {{ $cheapest := index (sort $p.Params.variants "price") 0 }}
-                                <span class="text-xs text-gray-500 dark:text-gray-400 font-medium">Mulai dari</span>
-                                <span class="text-lg font-bold text-indigo-600 dark:text-indigo-400">{{ $cheapest.display_price }}</span>
+                                {{/* Satu variant = harga tunggal; dua atau lebih = rentang termurah - termahal */}}
+                                {{ $sorted := sort $p.Params.variants "price" }}
+                                {{ $lowest := index $sorted 0 }}
+                                {{ if gt (len $sorted) 1 }}
+                                    {{ $highest := index $sorted (sub (len $sorted) 1) }}
+                                    <span class="text-sm sm:text-base font-bold text-indigo-600 dark:text-indigo-400">{{ $lowest.display_price }} - {{ $highest.display_price }}</span>
+                                {{ else }}
+                                    <span class="text-lg font-bold text-indigo-600 dark:text-indigo-400">{{ $lowest.display_price }}</span>
+                                {{ end }}
                             {{ else }}
-                                <span class="text-xs text-gray-500 dark:text-gray-400 font-medium">Harga</span>
                                 <span class="text-lg font-bold text-indigo-600 dark:text-indigo-400">{{ $p.Params.display_price }}</span>
                             {{ end }}
                         </div>

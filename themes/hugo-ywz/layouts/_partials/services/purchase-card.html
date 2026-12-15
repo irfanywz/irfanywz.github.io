@@ -152,33 +152,9 @@
                         <span class="icon-[ri--close-circle-line] text-2xl text-red-300 dark:text-red-700 mt-0.5 flex-shrink-0"></span>
                         <div class="space-y-1">
                             <p class="font-bold text-gray-900 dark:text-white">Item Tidak Tersedia</p>
-                            <p class="text-sm text-gray-500 dark:text-gray-400 leading-relaxed">Tanyakan ketersediaan lewat kontak di bawah.</p>
+                            <p class="text-sm text-gray-500 dark:text-gray-400 leading-relaxed">Penjualan telah ditutup, kembali lagi nanti</p>
                         </div>
                     </div>
-
-                    {{ if or .CurrentSection.Params.contact_wa .CurrentSection.Params.contact_telegram }}
-                    <div class="grid gap-3 pt-2"
-                         :class="{
-                             'grid-cols-2': contact.wa && contact.telegram,
-                             'grid-cols-1': !contact.wa || !contact.telegram
-                         }">
-                        <template x-if="contact.wa">
-                            <button @click="askAvailability('whatsapp')"
-                                    class="py-3 px-4 rounded-xl font-bold text-white flex items-center justify-center gap-2 transition-all shadow-lg shadow-green-500/20 bg-[#25D366] hover:bg-[#20bd5a] hover:-translate-y-0.5 active:translate-y-0">
-                                <i class="icon-[ri--whatsapp-fill] text-xl"></i>
-                                <span>WhatsApp</span>
-                            </button>
-                        </template>
-
-                        <template x-if="contact.telegram">
-                            <button @click="askAvailability('telegram')"
-                                    class="py-3 px-4 rounded-xl font-bold text-white flex items-center justify-center gap-2 transition-all shadow-lg shadow-blue-500/20 bg-[#0088cc] hover:bg-[#0077b5] hover:-translate-y-0.5 active:translate-y-0">
-                                <i class="icon-[ri--telegram-fill] text-xl"></i>
-                                <span>Telegram</span>
-                            </button>
-                        </template>
-                    </div>
-                    {{ end }}
                 </div>
                 {{ end }}
             </div>
