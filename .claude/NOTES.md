@@ -10,6 +10,8 @@ Tidak ada `.env`/`.env.example`; ID layanan ditaruh di `hugo.toml` `[params]` da
 
 ## Keputusan
 D-001 (2026-12-12) ID eksternal dipusatkan di `hugo.toml [params]` — `site-ids.html` memakai nilai lama sebagai fallback + `WARN` bila param kosong. Konsekuensi: isi param di `hugo.toml`, jangan hardcode di layout.
+D-002 (2026-12-15) Sub-prompt prompt-app dibaca dari `sub_prompt:` di front matter (map key → `title`/`prompt`/`weight`), digabung dengan `desc_prompt`/`image_prompt` lama oleh `components/prompt-app/sub-prompts.html`. Menambah sub-prompt = edit markdown saja.
 
 ## Pelajaran
 L-001 Paywall SWG memakai dekripsi di sisi klien sehingga tidak aman secara kriptografi (catatan lama) — jangan andalkan untuk melindungi konten sensitif.
+L-002 `tests/archetypes.test.mjs` menolak action template (`{{ ... }}`) di file archetype, termasuk di luar front matter. Dokumentasi archetype harus berupa komentar `#` di dalam front matter.

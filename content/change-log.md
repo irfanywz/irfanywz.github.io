@@ -5,6 +5,36 @@ date: 2025-10-09T00:00:00+08:00
 
 changelog:
   
+  - version: "3.2.0"
+    date: "15 Desember 2026"
+    changes:
+      - tag: "Fitur Baru"
+        description: "Modal prompt dengan database kini terbagi dua panel, isian di kiri dan master prompt di kanan, dengan pembatas yang bisa digeser"
+      - tag: "Fitur Baru"
+        description: "Prompt tanpa database juga memakai dua panel sehingga hasil master prompt selalu terlihat sambil mengisi"
+      - tag: "Fitur Baru"
+        description: "Sub prompt bisa ditambah sendiri lewat markdown, tanpa perlu mengubah aplikasi"
+      - tag: "Perbaikan"
+        description: "Semua parameter pada prompt dengan database kini otomatis muncul sebagai isian, tidak lagi hanya kolom deskripsi target"
+      - tag: "Fitur Baru"
+        description: "Halaman naskah dilengkapi panel tampilan untuk mengatur ukuran huruf, jarak antarbaris, dan pilihan font dengan pratinjau langsung"
+      - tag: "Fitur Baru"
+        description: "Daftar isi artikel menyorot bagian yang sedang dibaca dan menggulir panelnya sendiri agar bagian aktif selalu terlihat"
+      - tag: "Pembaruan"
+        description: "Penanda bagian aktif daftar isi berupa sorotan latar dan nomor berwarna, tanpa garis di tepi"
+      - tag: "Pembaruan"
+        description: "Kartu daftar prompt lebih ringkas dengan judul di atas dan jenis prompt ditandai ikon kecil di bawah"
+      - tag: "Pembaruan"
+        description: "Daftar item database pada prompt hanya menampilkan judul, dan kategori pilihannya membungkus ke bawah dengan batas tinggi"
+      - tag: "Fitur Baru"
+        description: "Halaman keanggotaan dirombak dengan contoh artikel premium, pita jumlah konten, daftar keuntungan ringkas, dan tabel perbandingan gratis vs member"
+      - tag: "Fitur Baru"
+        description: "Di ponsel, halaman keanggotaan menampilkan bilah tombol langganan yang selalu terlihat"
+      - tag: "Pembaruan"
+        description: "Kartu layanan tidak lagi menampilkan label harga, dan varian ganda tampil sebagai rentang harga"
+      - tag: "Perbaikan"
+        description: "Produk yang penjualannya ditutup tidak lagi menampilkan tombol WhatsApp dan Telegram"
+
   - version: "3.1.0"
     date: "13 Desember 2026"
     changes:
