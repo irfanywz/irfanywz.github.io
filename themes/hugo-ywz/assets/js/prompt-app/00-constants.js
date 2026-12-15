@@ -32,13 +32,13 @@ const LEGACY_SUB_PROMPTS = [
 const SUB_IMAGE_KEY = 'image';
 const SUB_EXTRA_RESERVED_KEYS = ['imageprompt'];
 
-/** Format pilihan tampilan hasil AI (dipakai menu opsi di header panel hasil). */
+/** Format pilihan tampilan hasil AI (tombol ikon di header panel hasil). */
 const AI_FORMAT_OPTIONS = [
-    { id: 'auto', label: 'Auto' },
-    { id: 'cards', label: 'Kartu' },
-    { id: 'text', label: 'Teks' },
-    { id: 'markdown', label: 'Markdown' },
-    { id: 'json', label: 'JSON' },
+    { id: 'auto', label: 'Auto', icon: 'icon-[ri--magic-line]', hint: 'Pilih otomatis sesuai bentuk respons' },
+    { id: 'cards', label: 'Kartu', icon: 'icon-[ri--layout-grid-line]', hint: 'Pecah JSON jadi kartu' },
+    { id: 'text', label: 'Teks', icon: 'icon-[ri--text]', hint: 'Teks apa adanya' },
+    { id: 'markdown', label: 'Markdown', icon: 'icon-[ri--markdown-line]', hint: 'Render markdown' },
+    { id: 'json', label: 'JSON', icon: 'icon-[ri--braces-line]', hint: 'JSON berwarna' },
 ];
 
 /** How the batch results are joined into one copyable block. */

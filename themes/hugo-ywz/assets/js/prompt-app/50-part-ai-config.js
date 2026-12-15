@@ -19,6 +19,8 @@ const aiConfigPart = () => ({
     aiKeyCursors: loadJson(AI_CURSOR_STORAGE, {}),
     aiChecks: {}, // { provider: { keyFingerprint: { ok, label, credits? } } } from "Cek key"
     aiChecking: false,
+    aiCheckingModels: false,
+    aiModelNote: '', // pesan hasil "Cek model" (termasuk endpoint tanpa /models)
     aiModelLists: {}, // { provider: models } returned by "Cek key" (Gemini and OpenAI-compatible)
     aiShowAllModels: false,
     aiRevealKeys: false,
@@ -39,6 +41,19 @@ const aiConfigPart = () => ({
         }));
         this.$watch('aiProvider', (value) => storage.set(AI_PROVIDER_STORAGE, value));
         this.$watch('aiFallback', (value) => storage.set(AI_FALLBACK_STORAGE, value ? '1' : '0'));
+    },
+
+    /** Buka panel pengaturan AI (satu halaman berisi kartu). */
+    openAiSettings() {
+        this.aiHistoryOpen = false;
+        this.aiShowSettings = true;
+        this.aiPane = 'result'; // panel pengaturan hidup di dalam panel hasil; di ponsel panel isian tersembunyi
+    },
+
+    /** Buka/tutup panel pengaturan. */
+    toggleAiSettings() {
+        if (this.aiShowSettings) { this.aiShowSettings = false; return; }
+        this.openAiSettings();
     },
 
     /** Provider used for this prompt: frontmatter `ai_provider`, else the one chosen in settings. */
@@ -118,6 +133,50 @@ const aiConfigPart = () => ({
     checkProvider(provider, apiKey, models) {
         if (isOpenAiProvider(provider)) return this.checkOpenAi(provider, apiKey, models);
         return this.checkGemini(apiKey, models);
+    },
+
+    /* ------------------------------------------------------------------
+       "Cek model" for OpenAI-compatible providers: the endpoint belongs to the
+       provider, so one working key is enough to list every model it serves.
+       ------------------------------------------------------------------ */
+    get aiCanCheckModels() { return isOpenAiProvider(this.aiProvider) && this.aiKeys.length > 0 && !this.aiCheckingModels; },
+
+    async checkModels() {
+        const provider = this.aiProvider;
+        const keys = this.keysOf(provider);
+        if (!isOpenAiProvider(provider) || !keys.length || this.aiCheckingModels) return;
+
+        this.aiCheckingModels = true;
+        this.aiModelNote = '';
+        const models = new Map();
+        let unsupported = 0;
+        let lastError = '';
+
+        // Every key hits the same /models, so keys are only tried until one answers (or all fail).
+        for (const apiKey of keys) {
+            try {
+                const { models: list, unsupported: noList } = await this.fetchOpenAiModels(provider, apiKey);
+                if (noList) { unsupported++; continue; }
+                list.forEach((m) => models.set(m.id, m));
+                this.clearInvalid(apiKey);
+                break;
+            } catch (err) {
+                lastError = err.message;
+                if (err.status !== 429) this.markKey(apiKey, '*', err);
+            }
+        }
+
+        if (models.size) {
+            this.aiModelLists = { ...this.aiModelLists, [provider]: [...models.values()].sort((a, b) => a.id.localeCompare(b.id)) };
+            this.aiModelNote = `${models.size} model tersedia dari endpoint ini`;
+        } else if (unsupported) {
+            this.aiModelNote = 'Endpoint ini tidak menyediakan daftar model. Isi nama model secara manual.';
+        } else {
+            this.aiModelNote = `Gagal memuat model: ${lastError || 'tidak ada key yang valid'}`;
+        }
+
+        this.aiNow = Date.now();
+        this.aiCheckingModels = false;
     },
 
     /** A key that passes the check is no longer "invalid"/"out of credits". */

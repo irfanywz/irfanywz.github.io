@@ -82,6 +82,20 @@ const formPart = () => ({
 
     resetForm() { this.promptVariables = this.formDefaults(); },
 
+    /** Ada parameter yang punya nilai bawaan tapi isiannya masih kosong. */
+    get formHasSuggestions() {
+        return this.promptFields.some((f) => f.default !== '' && String(this.promptVariables[f.name] ?? '').trim() === '');
+    },
+
+    /** Isi parameter yang masih kosong dengan nilai bawaannya; nilai yang sudah ditulis tidak diubah. */
+    fillFormSuggestions() {
+        const next = { ...this.promptVariables };
+        for (const f of this.promptFields) {
+            if (f.default !== '' && String(next[f.name] ?? '').trim() === '') next[f.name] = f.default;
+        }
+        this.promptVariables = next;
+    },
+
     /** Empty one field (small clear button, use_ai layout). */
     clearField(name) { this.promptVariables[name] = ''; },
 

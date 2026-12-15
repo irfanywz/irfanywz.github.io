@@ -13,6 +13,9 @@ const aiRunPart = () => ({
     aiOutput: '',
     aiError: '',
     aiController: null,
+    aiRunMs: 0, // durasi proses terakhir (ms)
+    aiRunProvider: '',
+    aiRunModel: '',
 
     /* ------------------------------------------------------------------
        AI generation (prompts with `use_ai: true`, regular dynamic form only)
@@ -42,6 +45,13 @@ const aiRunPart = () => ({
     pickFormat(id) {
         this.aiFormatChoice = id;
         this.aiMenuOpen = false;
+    },
+
+    /** Ringkasan proses terakhir untuk strip bawah panel: provider · model · durasi. */
+    get aiRunSummary() {
+        const secs = this.aiRunMs / 1000;
+        const dur = !secs ? '' : secs >= 10 ? `${Math.round(secs)} dtk` : `${secs.toFixed(1).replace('.', ',')} dtk`;
+        return [this.aiRunProvider, this.aiRunModel, dur].filter(Boolean).join(' · ');
     },
 
     /** Output as the chosen format: { kind: 'html' | 'cards', html, heading, cards, partial, text (what "Salin Hasil" copies) }. */
@@ -77,8 +87,7 @@ const aiRunPart = () => ({
         const providers = [this.aiActiveProvider, ...(this.aiFallback ? AI_PROVIDER_IDS.filter((id) => id !== this.aiActiveProvider) : [])]
             .filter((id) => this.keysOf(id).length);
         if (!providers.includes(this.aiActiveProvider)) { // fallback only kicks in after the active provider's keys fail
-            this.aiShowSettings = true;
-            this.aiHistoryOpen = false;
+            this.openAiSettings();
             this.aiError = `Isi minimal satu API key ${this.aiProviderLabel} di pengaturan sebelum generate.`;
             return;
         }
@@ -96,15 +105,18 @@ const aiRunPart = () => ({
         const attempts = all.filter(({ key, model }) => this.keyWait(key, model) === 0);
         if (!attempts.length) {
             const wait = Math.min(...all.map(({ key, model }) => this.keyWait(key, model)));
-            this.aiShowSettings = true;
-            this.aiHistoryOpen = false;
+            this.openAiSettings();
             this.aiError = `Semua key sedang cooldown (sekitar ${wait} detik lagi). Tunggu sebentar atau reset cooldown di pengaturan.`;
             return;
         }
 
         const controller = new AbortController();
-        Object.assign(this, { aiController: controller, aiLoading: true, aiOutput: '', aiError: '', aiStatus: '', aiStatusProvider: '', aiShowSettings: false, aiHistoryOpen: false });
+        Object.assign(this, {
+            aiController: controller, aiLoading: true, aiOutput: '', aiError: '', aiStatus: '', aiStatusProvider: '',
+            aiShowSettings: false, aiHistoryOpen: false, aiRunMs: 0, aiRunProvider: '', aiRunModel: '',
+        });
         this.aiPane = 'result'; // small screens: jump to the result tab
+        const startedAt = Date.now();
         let tried = 0;
         let lastError = '';
 
@@ -118,6 +130,9 @@ const aiRunPart = () => ({
                     await this.streamAi(provider, model, key, controller.signal);
                     this.aiKeyCursors = { ...this.aiKeyCursors, [provider]: (keyIndex + 1) % keyCount }; // next time start with the next key
                     storage.set(AI_CURSOR_STORAGE, JSON.stringify(this.aiKeyCursors));
+                    this.aiRunMs = Date.now() - startedAt;
+                    this.aiRunProvider = label;
+                    this.aiRunModel = model;
                     this.addHistory(`${label} · ${model}`);
                     lastError = '';
                     break;

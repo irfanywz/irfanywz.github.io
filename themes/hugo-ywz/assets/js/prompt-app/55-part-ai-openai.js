@@ -3,20 +3,30 @@
    Key check (/models) and streaming for every AI_PROVIDERS entry with type: 'openai'.
    ========================================================================== */
 const aiOpenAiPart = () => ({
-    /** OpenAI-compatible: GET {base}/models (Bearer). Not every API has it, so a 404/405 only means "cannot verify". */
-    async checkOpenAi(provider, apiKey, models) {
+    /**
+     * OpenAI-compatible: GET {base}/models (Bearer) for one key.
+     * Returns { models, unsupported } — `unsupported` when the endpoint has no model list at all.
+     */
+    async fetchOpenAiModels(provider, apiKey) {
         const { label } = AI_PROVIDERS[provider];
         const chatUrl = openAiChatUrl(this.aiCfg[provider].endpoint);
         if (!chatUrl) throw new Error('Endpoint URL belum diisi');
         const res = await aiFetch(chatUrl.replace(/\/chat\/completions$/i, '/models'), { headers: { Authorization: `Bearer ${apiKey}` } }, label);
-        if ([404, 405].includes(res.status)) return { ok: true, label: 'tersimpan · endpoint ini tidak punya daftar model, key belum bisa diverifikasi' };
+        if ([404, 405].includes(res.status)) return { models: [], unsupported: true };
         const data = await res.json().catch(() => null);
         if (!res.ok) throw aiHttpError(res.status, data);
         const list = Array.isArray(data?.data) ? data.data : [];
-        for (const m of list) {
-            const id = String(m.id ?? '');
-            if (id) models.set(id, { id, displayName: m.owned_by || 'model' });
-        }
+        const models = list
+            .map((m) => ({ id: String(m?.id ?? ''), displayName: m?.owned_by || 'model' }))
+            .filter((m) => m.id);
+        return { models, unsupported: false };
+    },
+
+    /** Not every API has /models, so a 404/405 only means "cannot verify". */
+    async checkOpenAi(provider, apiKey, models) {
+        const { models: list, unsupported } = await this.fetchOpenAiModels(provider, apiKey);
+        if (unsupported) return { ok: true, label: 'tersimpan · endpoint ini tidak punya daftar model, key belum bisa diverifikasi' };
+        list.forEach((m) => models.set(m.id, m));
         return { ok: true, label: `valid · ${list.length} model tersedia` };
     },
 

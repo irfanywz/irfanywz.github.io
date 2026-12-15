@@ -1,5 +1,6 @@
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6" x-data="promptApp()"
-     @keydown.escape.window="handleEscape()">
+     @keydown.escape.window="handleEscape()"
+     @keydown.window="if (($event.ctrlKey || $event.metaKey) && $event.key === 'Enter' && modalOpen && useAi) { $event.preventDefault(); generateAi(); }">
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 

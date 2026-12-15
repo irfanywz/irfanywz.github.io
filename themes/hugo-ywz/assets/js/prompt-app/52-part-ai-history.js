@@ -73,5 +73,22 @@ const aiHistoryPart = () => ({
 
     formatTime(ts) { return new Date(ts).toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' }); },
 
+    /** Waktu relatif ringkas: "baru saja", "5 mnt lalu", "3 jm lalu", lalu tanggal untuk yang lebih lama. */
+    relativeTime(ts) {
+        const diff = Date.now() - Number(ts || 0);
+        if (!Number.isFinite(diff) || diff < 0) return this.formatTime(ts);
+        const min = Math.floor(diff / 60000);
+        if (min < 1) return 'baru saja';
+        if (min < 60) return `${min} mnt lalu`;
+        const hour = Math.floor(min / 60);
+        if (hour < 24) return `${hour} jm lalu`;
+        const day = Math.floor(hour / 24);
+        if (day < 7) return `${day} hr lalu`;
+        return this.formatTime(ts);
+    },
+
+    /** Label format tampilan yang tersimpan bersama entri riwayat. */
+    formatLabelOf(id) { return AI_FORMAT_OPTIONS.find((o) => o.id === id)?.label || 'Auto'; },
+
     snippet(text) { return String(text).replace(/\s+/g, ' ').trim().slice(0, 140); },
 });
